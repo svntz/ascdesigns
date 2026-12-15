@@ -1,0 +1,1187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- theme: saved choice, else the system setting; set before paint so there is no flash -->
+  <script>(function(){try{var t=localStorage.getItem('theme');}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;})();</script>
+  <!-- first visit only: show the loading screen. Add ?intro to the address to see it again. -->
+  <script>(function(){try{if(!localStorage.getItem('visited')||/[?&]intro\b/.test(location.search)){localStorage.setItem('visited','1');document.documentElement.classList.add('is-intro');}}catch(e){}})();</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alyssa Comia — UI/UX Designer</title>
+  <meta name="description" content="Portfolio of Alyssa Comia, a UI/UX designer.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=281">
+</head>
+<body>
+  <!-- ============ LOADING SCREEN (first visit): noise settles into the name, then lifts away ============
+       Self-contained, so it always clears even if main.js fails. -->
+  <div class="intro" id="intro">
+    <p class="sr-only" role="status">Loading</p>
+    <div class="intro-in" aria-hidden="true">
+      <p class="intro-word"></p>
+      <div class="intro-bar"><i></i></div>
+      <p class="intro-meta mono"><span>{ loading }</span><span class="intro-num">0%</span></p>
+    </div>
+  </div>
+  <script>
+  (function () {
+    var root = document.documentElement, el = document.getElementById('intro');
+    if (!root.classList.contains('is-intro')) { el.remove(); return; }
+    var WORD = 'ascdesign', NOISE = '/\\+*=:.-{}<>#%', MIN = 1700, MAX = 5000;
+    var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var word = el.querySelector('.intro-word'), bar = el.querySelector('.intro-bar i'), num = el.querySelector('.intro-num');
+    var cells = WORD.split('').map(function (ch) { var c = document.createElement('span'); c.textContent = still ? ch : ' '; word.appendChild(c); return c; });
+    var ready = false, done = false, t0 = 0, p = 0, lastSwap = 0;
+    var loaded = new Promise(function (r) { if (document.readyState === 'complete') r(); else addEventListener('load', r, { once: true }); });
+    loaded.then(function () { return document.fonts ? document.fonts.ready : 0; }).then(function () { ready = true; });
+
+    function frame(now) {
+      if (done) return;
+      if (!t0) t0 = now;
+      var t = now - t0, over = t > MAX;
+      // runs to 90% on its own, and only finishes once the page really is ready
+      var goal = Math.min(t / MIN, ready || over ? 1 : 0.9);
+      p += (goal - p) * 0.14; if (goal === 1 && p > 0.992) p = 1;
+      bar.style.transform = 'scaleX(' + p + ')';
+      num.textContent = Math.round(p * 100) + '%';
+      if (!still && (now - lastSwap > 60 || p === 1)) {
+        lastSwap = now;
+        cells.forEach(function (c, i) {
+          var set = p >= (i + 1) / WORD.length * 0.96;
+          c.textContent = set ? WORD[i] : NOISE[Math.random() * NOISE.length | 0];
+          c.className = set ? 'is-set' : '';
+        });
+      }
+      if (p === 1) setTimeout(leave, 260); else requestAnimationFrame(frame);
+    }
+    function leave() {
+      if (done) return; done = true;
+      ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(function (e) { removeEventListener(e, leave); });
+      el.classList.add('is-leaving'); root.classList.remove('is-intro');
+      setTimeout(function () { el.remove(); }, 900);
+    }
+    // any click, key or scroll skips it
+    ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(function (e) { addEventListener(e, leave, { passive: true }); });
+    requestAnimationFrame(frame);
+  })();
+  </script>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ============ NAV ============
+       Logo: assets/logo-name.svg (assets/logo.svg cropped to drop the ".com"). -->
+  <header class="nav">
+    <a class="nav-brand" href="#top" aria-label="ascdesign, home">
+      <img src="assets/logo-name.svg?v=1" alt="" width="136" height="28">
+    </a>
+    <nav class="nav-links" id="nav-links" aria-label="Primary">
+      <a href="#work">work</a>
+      <a href="#about">about</a>
+      <a href="#contact">contact</a>
+      <a class="nav-resume" href="assets/Alyssa-Comia-Resume.pdf" target="_blank" rel="noopener" aria-label="résumé (PDF, opens in a new tab)"><span class="rb-long">résumé</span><span class="rb-arrow" aria-hidden="true">↗</span></a>
+    </nav>
+    <p class="nav-meta mono"><span class="nav-place">based in PH</span> <span class="nav-dot" aria-hidden="true"></span> <span id="clock">--:--</span>
+      <button class="theme-btn" type="button" aria-label="Dark mode" aria-pressed="false">
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+      </button></p>
+    <!-- phones: the links fold into this menu -->
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
+      <span class="menu-bars" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </header>
+
+  <main id="main">
+
+    <!-- ============ HERO: words with images cut from the sky below ============ -->
+    <section class="hero" id="top">
+      <!-- PLACEHOLDER headline. Each .chip shows the matching cut-out from the sky image below. -->
+      <h1 class="hero-line">
+        Alyssa <span class="chip" data-i="0" aria-hidden="true"></span> designs interfaces
+        <span class="chip" data-i="1" aria-hidden="true"></span> that feel clear,
+        <span class="chip" data-i="2" aria-hidden="true"></span> kind <span class="chip" data-i="3" aria-hidden="true"></span>
+        and <span class="chip" data-i="4" aria-hidden="true"></span> quietly delightful
+        <span class="chip" data-i="5" aria-hidden="true"></span>.
+      </h1>
+      <p class="hero-sub">
+        A UI/UX designer turning messy problems into products people enjoy using.
+        Research-led, systems-minded and curious about the details.
+      </p>
+    </section>
+
+    <!-- PLACEHOLDER sky: generated in js/main.js. To use a photo instead, add data-src="assets/your-photo.jpg". -->
+    <section class="sky" aria-label="How I work, told in four scenes">
+      <div class="sky-stage">
+        <div class="sky-canvas" role="img" aria-label="Desk objects in white ASCII on electric blue: they assemble out of noise, then framed windows open on their low-poly 3D versions as you scroll. The pictures in the headline above were cut out of it.">
+          <canvas id="sky"></canvas>
+          <div class="holes" aria-hidden="true"></div>
+          <div class="story">
+            <div class="story-ch"><span class="mono">01 { the mess }</span><p>Every project starts as noise.</p></div>
+            <div class="story-ch"><span class="mono">02 { research }</span><p>I listen, dig in, and pull the signal out.</p></div>
+            <div class="story-ch"><span class="mono">03 { ideas }</span><p>Ideas get sketched, framed and tested.</p></div>
+            <div class="story-ch"><span class="mono">04 { ship }</span><p>Then polished until it feels effortless.</p></div>
+          </div>
+          <div class="story-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <p class="story-hint mono" aria-hidden="true">scroll ↓</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ WORK ============
+         PLACEHOLDER projects. Replace titles, text and the .card-media mock with your images:
+         <div class="card-media"><img src="work/project.jpg" alt="..." loading="lazy" width="1600" height="1200"></div> -->
+    <section class="work" id="work" aria-labelledby="work-title">
+      <canvas class="work-birds" aria-hidden="true"></canvas>
+      <div class="section-head">
+        <p class="mono">{ selected work }</p>
+        <h2 id="work-title" class="section-title">Things I’ve designed lately</h2>
+        <p class="work-tools mono muted"><button class="btn-text mono" id="work-reset" type="button">{ tidy up }</button></p>
+      </div>
+
+      <div class="collage" id="collage">
+      <p class="collage-type" aria-hidden="true">selected work</p>
+      <ul class="grid" role="list">
+        <li class="piece" style="--x:4;--y:5;--w:31">
+          <a class="card" href="#work" data-cursor="drag · open" draggable="false">
+            <div class="card-media" style="--c1:#C9D9F2;--c2:#E9DDF5;--ar:430/323;--brand:#FF6BB5;--brand-ink:#141414">
+              <div class="tmong-art">
+                <img src="assets/tmong.webp" alt="TMONG travel booking platform screens" width="430" height="323" loading="lazy" decoding="async">
+                <img class="tm-logo" src="assets/tmong-logo.webp" alt="" aria-hidden="true" width="430" height="323" loading="lazy" decoding="async">
+              </div>
+              <h3 class="card-title">TMONG — Travel Reservation &amp; Booking Platform</h3>
+            </div>
+          </a>
+        </li>
+
+        <li class="piece" style="--x:38;--y:2;--w:25">
+          <a class="card" href="#work" data-cursor="drag · open" draggable="false">
+            <div class="card-media" style="--c1:#C9E8F2;--c2:#D9DDF7;--ar:430/323;--brand:#3E4FEC;--brand-ink:#FFFFFF">
+              <img src="assets/aifelse.webp" alt="aifelse project artwork" width="430" height="323" loading="lazy" decoding="async">
+              <h3 class="card-title">AI-Powered Task &amp; Performance Management Platform</h3>
+            </div>
+          </a>
+        </li>
+
+        <li class="piece" style="--x:72;--y:8;--w:25">
+          <a class="card" href="#work" data-cursor="drag · open" draggable="false">
+            <div class="card-media" style="--c1:#DDEAF4;--c2:#EEF0F2;--ar:430/323;--brand:#00A8F4;--brand-ink:#141414">
+              <img src="assets/digijob.webp" alt="Digijob project artwork" width="430" height="323" loading="lazy" decoding="async">
+              <h3 class="card-title">Digijob — Talent Recruitment &amp; Hiring Platform</h3>
+            </div>
+          </a>
+        </li>
+
+        <li class="piece" style="--x:6;--y:55;--w:28">
+          <a class="card" href="#work" data-cursor="drag · open" draggable="false">
+            <div class="card-media" style="--c1:#DCE4FB;--c2:#EEF0F2;--ar:430/323;--brand:#1A5AF7;--brand-ink:#FFFFFF">
+              <img src="assets/pluxwallet.png" alt="PLUX Wallet project artwork" width="430" height="323" loading="lazy" decoding="async">
+              <h3 class="card-title">PLUX Wallet — A Secure Global Wallet for Your Digital Assets</h3>
+            </div>
+          </a>
+        </li>
+
+        <li class="piece" style="--x:40;--y:47;--w:26">
+          <a class="card is-soon" href="#work" aria-disabled="true" data-cursor="drag · coming soon" draggable="false">
+            <div class="card-media" style="--c1:#DCE4FB;--c2:#EEF0F2;--ar:430/323;--brand:#6E4BF2;--brand-ink:#FFFFFF">
+              <span class="card-soon mono">coming soon</span>
+              <img src="assets/pluxai.webp" alt="PLUX AI project artwork" width="430" height="323" loading="lazy" decoding="async">
+              <h3 class="card-title">PLUX AI — AI Market Insights &amp; Smarter Earning</h3>
+            </div>
+          </a>
+        </li>
+
+        <li class="piece" style="--x:70;--y:60;--w:25">
+          <a class="card" href="#work" data-cursor="drag · open" draggable="false">
+            <div class="card-media" style="--c1:#14254D;--c2:#1B3263;--ar:430/323;--brand:#E8338A;--brand-ink:#FFFFFF">
+              <img src="assets/NFT designs/banner-navy.jpg" alt="Vagabond and Dash NFT project artwork" width="860" height="644" loading="lazy" decoding="async">
+              <h3 class="card-title">Vagabond &amp; Dash — NFT Landing Pages</h3>
+            </div>
+          </a>
+        </li>
+      </ul>
+      </div>
+    </section>
+
+    <!-- bridge: an ASCII thread that draws itself from the work down into "about" as you scroll -->
+    <div class="bridge" aria-hidden="true">
+      <pre class="bridge-thread"></pre>
+      <p class="bridge-q mono">{ so, who made these? }</p>
+    </div>
+
+    <!-- ============ ABOUT ============ PLACEHOLDER copy -->
+    <section class="about" id="about" aria-labelledby="about-title">
+      <div class="about-stage">
+        <div class="about-top">
+          <p class="mono">{ about }</p>
+        </div>
+        <div class="about-main">
+          <div class="about-chapters">
+            <article class="about-ch is-on" data-art="cat">
+              <h2 id="about-title" class="about-lead" data-scramble>I’m Alyssa, a UI/UX designer who likes the slow middle part of design.</h2>
+              <p class="about-sub" data-scramble>The research, the messy maps and the fifth version that finally feels right.</p>
+              <div class="about-girl" aria-hidden="true"><canvas></canvas></div>
+            </article>
+            <article class="about-ch" data-art="laptop">
+              <h3 class="about-lead" data-scramble>What I spend my days on.</h3>
+              <ul class="about-frames" role="list">
+                <li data-tag="product.ix">Product &amp; interaction design</li>
+                <li data-tag="ux.research">UX research</li>
+                <li data-tag="design.system">Design systems</li>
+                <li data-tag="proto.type">Prototyping</li>
+              </ul>
+              <div class="about-coffee" aria-hidden="true"><canvas></canvas></div>
+            </article>
+            <article class="about-ch" data-art="mug">
+              <h3 class="about-lead" data-scramble>Always open on my desk.</h3>
+              <div class="about-desk" aria-hidden="true"><canvas></canvas></div>
+              <ul class="about-tags mono" role="list">
+                <li>Figma</li><li>FigJam</li><li>Claude</li><li>Adobe Creative Suite</li>
+              </ul>
+            </article>
+            <article class="about-ch" data-art="plant">
+              <h3 class="about-lead" data-scramble>Where I’ve grown so far.</h3>
+              <ol class="about-path" role="list">
+                <li><span class="mono">now</span>Open to work — looking for my next team</li>
+                <li><span class="mono">may 2024 – dec 2026</span>IFELSE Philippines — UI/UX Designer</li>
+                <li><span class="mono">oct 2023 – may 2024</span>Revtra Pro, Inc</li>
+                <li><span class="mono">may 2020 – oct 2023</span>PCI Tech Center</li>
+                <li><span class="mono">the start</span>New Era University — BSEMC Game Development</li>
+              </ol>
+              <div class="about-stars" aria-hidden="true"><canvas></canvas></div>
+            </article>
+          </div>
+        </div>
+        <div class="about-dots" aria-hidden="true"><i class="is-on"></i><i></i><i></i><i></i></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ CONTACT ============ PLACEHOLDER email and links -->
+  <footer class="contact" id="contact">
+    <p class="mono">{ contact }</p>
+    <p class="contact-lead">Have a problem worth untangling?</p>
+    <a class="contact-mail" href="mailto:asjcomia@gmail.com" data-cursor="copy email" aria-describedby="mail-hint">asjcomia@gmail.com</a>
+    <span id="mail-hint" class="sr-only">Click to copy the email address</span>
+    <span class="sr-only" role="status" aria-live="polite" data-mail-status></span>
+    <ul class="contact-links mono" role="list">
+      <li><a href="https://www.linkedin.com/in/ascomia/" target="_blank" rel="noopener noreferrer">linkedin ↗</a></li>
+    </ul>
+    <p class="wordmark" aria-hidden="true"><span>a</span><span>s</span><span>c</span><span>d</span><span>e</span><span>s</span><span>i</span><span>g</span><span>n</span></p>
+    <div class="footer-meta mono muted"><a class="btn-text mono to-top" href="#top" data-cursor="up we go">{ back to top ↑ }</a></div>
+  </footer>
+
+  <!-- ============ PROJECT MODAL ============ filled from PROJECTS in js/main.js (PLACEHOLDER case-study copy) -->
+  <dialog class="pmodal" id="pmodal" aria-labelledby="pm-title">
+    <div class="pm-scrim" data-pm="close"></div>
+    <article class="pm-sheet">
+      <header class="pm-bar mono">
+        <span class="pm-count">{ 01 / 06 }</span>
+        <span class="pm-nav">
+          <button class="btn-text mono" type="button" data-pm="prev" aria-label="Previous project">&larr; prev</button>
+          <button class="btn-text mono" type="button" data-pm="next" aria-label="Next project">next &rarr;</button>
+          <button class="btn-text mono pm-close" type="button" data-pm="close" aria-label="Close project" autofocus>[ esc ]</button>
+        </span>
+      </header>
+      <div class="pm-scroll">
+        <div class="pm-media"></div>
+        <div class="pm-body">
+          <div class="pm-head">
+            <p class="mono pm-kicker"></p>
+            <h2 id="pm-title" class="pm-title"></h2>
+            <p class="pm-lead"></p>
+          </div>
+          <dl class="pm-meta mono"></dl>
+          <div class="pm-text">
+            <p class="mono pm-label">{ overview }</p>
+            <p class="pm-summary"></p>
+            <p class="mono pm-label">{ what I did }</p>
+            <ul class="pm-points" role="list"></ul>
+          </div>
+          <p class="pm-tags mono"></p>
+        </div>
+        <div class="pm-case"></div>
+      </div>
+      <div class="cs-lightbox" hidden>
+        <button type="button" class="cs-lb-close btn-text mono" aria-label="Close image">[ close ]</button>
+        <button type="button" class="cs-lb-nav cs-lb-prev btn-text mono" aria-label="Previous image">&larr;</button>
+        <img alt="">
+        <button type="button" class="cs-lb-nav cs-lb-next btn-text mono" aria-label="Next image">&rarr;</button>
+        <p class="cs-lb-cap mono"></p>
+      </div>
+    </article>
+  </dialog>
+
+  <!-- ============ TMONG CASE STUDY ============ shown in the project modal for the TMONG card (assets in assets/tmong/) -->
+  <template id="case-tmong">
+    <div class="cs" style="--cs-pink:#FF68AF;--cs-blue:#0065CC;--cs-black:#222222">
+      <header class="cs-hero">
+        <div class="cs-banner">
+          <img src="assets/tmong/banner.jpg" width="1542" height="801" alt="TMONG banner: the pink TMONG logo over a ger on the Mongolian steppe, with mascots Emily and Daniel walking with luggage" data-zoom>
+        </div>
+        <div class="cs-intro">
+          <div>
+            <p class="mono cs-kicker"><i></i>travel · booking</p>
+            <h3 class="cs-title">Travel Reservation &amp; Booking Platform</h3>
+          </div>
+          <div class="cs-aud">
+            <p class="mono cs-aud-label">target audience</p>
+            <p class="cs-aud-text">Koreans planning a trip to Mongolia, or already there</p>
+          </div>
+          <dl class="cs-meta mono">
+            <div><dt>year</dt><dd>2024</dd></div>
+            <div><dt>role</dt><dd>Designer</dd></div>
+            <div><dt>tools</dt><dd>Figma, Illustrator</dd></div>
+            <div><dt>scope</dt><dd>Brand, UX/UI, marketing</dd></div>
+          </dl>
+        </div>
+      </header>
+
+      <nav class="cs-toc mono" aria-label="Case study sections">
+        <a href="#cs-overview">overview</a><a href="#cs-process">process</a><a href="#cs-brand">branding</a><a href="#cs-marketing">marketing</a><a href="#cs-mascots">mascots</a><a href="#cs-reflection">reflection</a>
+      </nav>
+
+      <section class="cs-sec cs-split" id="cs-overview">
+        <div class="cs-card">
+          <p class="mono cs-label">{ project overview }</p>
+          <p><strong>TMONG</strong> is a Mongolia-focused travel booking platform that makes planning small-group adventures simple and hassle-free.</p>
+          <p>Travelers can reserve their spot with a deposit and complete the remaining payment once the trip is confirmed, while connecting with trusted partner travel agencies in Mongolia for a transparent, flexible, and seamless booking experience.</p>
+        </div>
+        <div class="cs-card cs-card--problem">
+          <p class="mono cs-label">{ problem }</p>
+          <p>Travelers often hesitate to book group tours because they are required to pay the full amount upfront, while travel organizers struggle to manage changing group sizes and reservation confirmations.</p>
+          <ol class="cs-flow mono" aria-label="How booking works on TMONG">
+            <li><b>01</b>reserve with a deposit</li>
+            <li><b>02</b>group fills, trip confirmed</li>
+            <li><b>03</b>pay the rest</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="cs-sec cs-hmw">
+        <p class="mono cs-label">{ how might we }</p>
+        <h4>How might we create a booking experience that balances <em class="cs-pk">traveler</em> convenience with <em class="cs-bl">business</em> efficiency?</h4>
+      </section>
+
+      <section class="cs-sec">
+        <p class="mono cs-label">{ scope of work }</p>
+        <div class="cs-acc">
+          <details open><summary><span>Brand Identity &amp; Visual Design</span><i class="mono">brand</i></summary>
+            <p>Developed a cohesive visual identity, including logo applications, color palette, typography, and UI components to create a consistent brand experience across digital touchpoints.</p></details>
+          <details><summary><span>Marketing Collaterals</span><i class="mono">marketing</i></summary>
+            <p>Created promotional assets for social media, website banners, email campaigns, and travel promotions to support customer acquisition and engagement.</p></details>
+          <details><summary><span>Comprehensive UX/UI Design</span><i class="mono">ux/ui</i></summary>
+            <p>Designed the full set of responsive screens for the booking journey: tour discovery, package details, reservation, payment, booking management and user accounts.</p></details>
+        </div>
+        <div class="cs-duo">
+          <img src="assets/tmong/preview1.webp" width="900" height="1005" loading="lazy" alt="TMONG app icon on an iPhone home screen and its App Store page, 'TMONG - discover mongolia'" data-zoom>
+          <img src="assets/tmong/preview2.webp" width="900" height="1090" loading="lazy" alt="TMONG mobile web page on a phone, held up by the two mascots on a pink background" data-zoom>
+        </div>
+      </section>
+
+      <section class="cs-sec" id="cs-process">
+        <p class="mono cs-label">{ design process }</p>
+        <div class="cs-tabs mono" role="tablist" aria-label="Design stage">
+          <button type="button" role="tab" aria-selected="true" aria-controls="cs-stage-wire" id="cs-tab-wire">01 wireframes</button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="cs-stage-hifi" id="cs-tab-hifi" tabindex="-1">02 hi-fi mockups</button>
+          <span class="cs-tabs-ink" aria-hidden="true"></span>
+        </div>
+        <div class="cs-stages">
+          <figure class="cs-stage is-on" id="cs-stage-wire" role="tabpanel" aria-labelledby="cs-tab-wire">
+            <div class="cs-frame cs-frame--pink"><img src="assets/tmong/wireframe.webp" width="1542" height="507" loading="lazy" alt="Grey low and mid-fidelity wireframes of the TMONG booking screens on a pink board" data-zoom></div>
+            <figcaption><b>Wireframing.</b> Created low- and mid-fidelity wireframes to validate layouts, user flows, and navigation, ensuring an intuitive booking experience before moving to high-fidelity UI design.</figcaption>
+          </figure>
+          <figure class="cs-stage" id="cs-stage-hifi" role="tabpanel" aria-labelledby="cs-tab-hifi" hidden>
+            <div class="cs-frame"><img src="assets/tmong/screens.webp" width="1600" height="647" loading="lazy" alt="High-fidelity TMONG screens: home with popular tours, a tour detail page, a chat and a create-post screen" data-zoom></div>
+            <figcaption><b>Mockup.</b> Transformed approved wireframes into high-fidelity mockups by applying TMONG's visual identity, typography, color palette, and reusable UI components.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="cs-sec cs-brand" id="cs-brand">
+        <p class="mono cs-label">{ branding }</p>
+        <div class="cs-logo">
+          <div class="cs-logo-art" role="img" aria-label="The TMONG wordmark in pink"></div>
+        </div>
+        <p class="cs-brand-line"><strong>TMONG</strong> combines <em class="cs-pk">Travel</em> to <em class="cs-bl">Mongolia</em></p>
+        <p class="cs-brand-sub">with the spirit of “Welcome!” while drawing inspiration from Mongolia’s majestic mountains, capturing the essence of adventure, discovery, and unforgettable travel experiences.</p>
+        <div class="cs-swatches">
+          <p class="mono cs-label">primary colors</p>
+          <button type="button" class="cs-sw" style="--c:#FF68AF" data-hex="#FF68AF"><i></i><span class="mono">pink</span><b class="mono">#FF68AF</b></button>
+          <button type="button" class="cs-sw" style="--c:#0065CC" data-hex="#0065CC"><i></i><span class="mono">blue</span><b class="mono">#0065CC</b></button>
+          <button type="button" class="cs-sw" style="--c:#222222" data-hex="#222222"><i></i><span class="mono">black</span><b class="mono">#222222</b></button>
+          <p class="cs-copied mono" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="cs-sec" id="cs-marketing">
+        <div class="cs-head2">
+          <p class="mono cs-label">{ marketing collaterals }</p>
+          <p>To create a consistent brand experience beyond the product, I designed a collection of marketing assets that supported customer acquisition, engagement, and promotion across multiple digital channels.</p>
+        </div>
+        <ul class="cs-grid" role="list">
+          <li><img src="assets/tmong/social1.webp" width="492" height="589" loading="lazy" alt="Promo: green camping illustration with a Mongolia trip headline" data-zoom></li>
+          <li><img src="assets/tmong/social2.webp" width="497" height="589" loading="lazy" alt="Promo: what to pack for Mongolia, with the mascot riding a horse" data-zoom></li>
+          <li><img src="assets/tmong/social3.webp" width="492" height="599" loading="lazy" alt="Promo: recommended jackets for a Mongolia trip" data-zoom></li>
+          <li><img src="assets/tmong/social4.webp" width="492" height="619" loading="lazy" alt="Promo: Starex van tour with the mascot and mountains" data-zoom></li>
+          <li><img src="assets/tmong/social5.webp" width="492" height="617" loading="lazy" alt="Promo: the TMONG website on a phone with both mascots" data-zoom></li>
+          <li><img src="assets/tmong/social6.webp" width="492" height="618" loading="lazy" alt="Promo: Starex vehicle details card" data-zoom></li>
+        </ul>
+      </section>
+
+      <section class="cs-sec" id="cs-mascots">
+        <div class="cs-head2">
+          <p class="mono cs-label">{ mascot creation }</p>
+          <p>Developed a friendly brand mascot inspired by Mongolia’s culture and landscapes, giving TMONG a recognizable and approachable personality.</p>
+        </div>
+        <p class="mono cs-sub">sketch proposals <span class="muted">· scroll →</span></p>
+        <ul class="cs-strip" role="list" tabindex="0" aria-label="Mascot sketch proposals">
+          <li><img src="assets/tmong/mascot1.webp" width="390" height="341" loading="lazy" alt="Six line sketches of a girl character" data-zoom></li>
+          <li><img src="assets/tmong/mascot2.webp" width="361" height="341" loading="lazy" alt="Line sketches of the character, set two" data-zoom></li>
+          <li><img src="assets/tmong/mascot3.webp" width="321" height="341" loading="lazy" alt="Line sketches of the character, set three" data-zoom></li>
+          <li><img src="assets/tmong/mascot4.webp" width="313" height="340" loading="lazy" alt="Line sketches of the character, set four" data-zoom></li>
+          <li class="wide"><img src="assets/tmong/mascot5.webp" width="676" height="361" loading="lazy" alt="Proposal: the TMONG team of five creatures, Finn, Terra, Marmy, Maple and Willow" data-zoom></li>
+          <li class="wide"><img src="assets/tmong/mascot6.webp" width="676" height="374" loading="lazy" alt="Another colour proposal for the mascot team" data-zoom></li>
+        </ul>
+        <div class="cs-meet">
+          <p class="mono cs-label">{ approved design }</p>
+          <div class="cs-who mono" role="tablist" aria-label="Mascots">
+            <button type="button" role="tab" aria-selected="true" data-who="emily">emily</button>
+            <button type="button" role="tab" aria-selected="false" data-who="daniel" tabindex="-1">daniel</button>
+          </div>
+          <div class="cs-char is-on" data-who="emily" role="tabpanel">
+            <img src="assets/tmong/ember.webp" width="576" height="400" loading="lazy" alt="Emily, a pink-haired girl in a green vest, waving and peeking out of a hole">
+            <div><h4>Meet <span class="cs-pk2">Emily</span>!</h4><p>Emily is a cheerful traveler who is always ready for the next trip. She carries the spirit of your travel plans.</p></div>
+          </div>
+          <div class="cs-char" data-who="daniel" role="tabpanel" hidden>
+            <img src="assets/tmong/daniel.webp" width="454" height="389" loading="lazy" alt="Daniel, a pink-haired boy in a blue vest holding a guide flag">
+            <div><h4>Meet <span class="cs-pk2">Daniel</span>!</h4><p>Meet Daniel, your enthusiastic and knowledgeable guide, ready to lead you on an unforgettable adventure through our destination.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cs-sec cs-reflect" id="cs-reflection">
+        <p class="mono cs-label">{ reflection }</p>
+        <blockquote class="cs-quote">Designing TMONG expanded my understanding of end-to-end travel experiences. It taught me how <mark>every touchpoint</mark>, from discovering a tour to confirming a reservation, contributes to building a seamless and memorable user journey.</blockquote>
+        <p class="cs-pills mono"><span>travel booking</span><span>tourism</span><span>reservation</span><span>group travel</span></p>
+        <button type="button" class="cs-next mono" data-pm="next">next project <span aria-hidden="true">&rarr;</span></button>
+      </section>
+    </div>
+  </template>
+
+  <!-- ============ AIFELSE CASE STUDY ============ shown in the project modal for the aifelse card (assets in assets/aifelse/) -->
+  <template id="case-aifelse">
+    <div class="cs cs--ax" style="--cs-pink:#4A5BEA;--cs-blue:#0EA5D9;--cs-black:#111318">
+      <header class="cs-hero">
+        <div class="cs-banner">
+          <img src="assets/aifelse/banner.webp" width="1542" height="798" alt="AIFELSE banner: the aifelse wordmark on a cyan-to-violet gradient behind a laptop showing the Today's Task screen" data-zoom>
+        </div>
+        <div class="cs-intro">
+          <div>
+            <p class="mono cs-kicker"><i></i>ai · productivity</p>
+            <h3 class="cs-title">AI-Powered Task &amp; Performance Management Platform</h3>
+          </div>
+          <div class="cs-aud">
+            <p class="mono cs-aud-label">target audience</p>
+            <p class="cs-aud-text">Employees, managers and organizations that want fair, AI-assisted work tracking</p>
+          </div>
+          <dl class="cs-meta mono">
+            <div><dt>year</dt><dd>2025</dd></div>
+            <div><dt>role</dt><dd>Designer, QA</dd></div>
+            <div><dt>tools</dt><dd>Figma</dd></div>
+            <div><dt>scope</dt><dd>UX/UI, AI experience, marketing</dd></div>
+          </dl>
+        </div>
+      </header>
+
+      <nav class="cs-toc mono" aria-label="Case study sections">
+        <a href="#ax-overview">overview</a><a href="#ax-users">users</a><a href="#ax-solution">solution</a><a href="#ax-ia">architecture</a><a href="#ax-ai">ai framework</a><a href="#ax-mockups">mockups</a><a href="#ax-marketing">marketing</a><a href="#ax-reflection">reflection</a>
+      </nav>
+
+      <section class="cs-sec cs-split" id="ax-overview">
+        <div class="cs-card">
+          <p class="mono cs-label">{ project overview }</p>
+          <p><strong>AIFELSE is an AI-powered productivity platform</strong> that centralizes task management, collaboration, and performance analytics.</p>
+          <p>By leveraging AI to analyze work quality, task complexity, and productivity, it helps teams make smarter decisions, improve efficiency, and recognize meaningful contributions.</p>
+        </div>
+        <div class="cs-card cs-card--problem">
+          <p class="mono cs-label">{ problem }</p>
+          <p>Organizations need a smarter way to manage work beyond simple task tracking.</p>
+          <p>Employees require an intuitive workspace that keeps them organized, while managers need AI-powered insights to evaluate performance, optimize workloads, and improve team efficiency.</p>
+        </div>
+      </section>
+
+      <section class="cs-sec" id="ax-users">
+        <p class="mono cs-label">{ who feels the pain }</p>
+        <div class="cs-tabs mono" role="tablist" aria-label="User group">
+          <button type="button" role="tab" aria-selected="true" aria-controls="ax-u-emp" id="ax-t-emp">employees</button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="ax-u-mgr" id="ax-t-mgr" tabindex="-1">managers</button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="ax-u-biz" id="ax-t-biz" tabindex="-1">business / organizations</button>
+          <span class="cs-tabs-ink" aria-hidden="true"></span>
+        </div>
+        <div class="ax-pains is-on" id="ax-u-emp" role="tabpanel" aria-labelledby="ax-t-emp">
+          <p>Difficulty prioritizing tasks and managing workloads effectively.</p>
+          <p>Receiving performance feedback only during periodic reviews instead of continuously.</p>
+          <p>Feeling that performance is measured by the number of completed tasks rather than the quality and impact of their work.</p>
+        </div>
+        <div class="ax-pains" id="ax-u-mgr" role="tabpanel" aria-labelledby="ax-t-mgr" hidden>
+          <p>Time-consuming manual performance evaluations.</p>
+          <p>Lack of visibility into employee workload and capacity.</p>
+          <p>Limited insights into task quality, complexity, and overall impact.</p>
+          <p>Difficulty balancing workloads to prevent burnout.</p>
+        </div>
+        <div class="ax-pains" id="ax-u-biz" role="tabpanel" aria-labelledby="ax-t-biz" hidden>
+          <p>Manual reporting slows decision-making.</p>
+          <p>Difficulty scaling project and workforce management.</p>
+          <p>Missed opportunities to leverage AI for productivity improvements.</p>
+        </div>
+      </section>
+
+      <section class="cs-sec cs-hmw ax-hmw">
+        <p class="mono cs-label">{ how might we }</p>
+        <h4>How can users make their contributions more <span class="ax-pill ax-pill--ink">visible<i class="ax-cursor mono" aria-hidden="true">user</i></span> and <span class="ax-pill ax-pill--glow">meaningful</span>?</h4>
+      </section>
+
+      <section class="cs-sec" id="ax-solution">
+        <div class="cs-head2">
+          <p class="mono cs-label">{ solution }</p>
+          <p>Designed a centralized AI-powered productivity platform that streamlines task management, collaboration, and performance evaluation. The solution leverages AI to assist with task creation, analyze work quality and productivity, and deliver actionable insights that help both employees and managers make better decisions.</p>
+        </div>
+        <p class="mono cs-label">{ scope of work }</p>
+        <div class="cs-acc">
+          <details open><summary><span>Comprehensive UX/UI Design</span><i class="mono">ux/ui</i></summary>
+            <p>Designed 20+ responsive screens for AI-powered task management, collaboration, dashboards, and performance analytics.</p></details>
+          <details><summary><span>AI Experience Design</span><i class="mono">ai</i></summary>
+            <p>Crafted AI task analysis and AI-assisted task creation workflows to improve productivity and decision-making.</p></details>
+          <details><summary><span>Design System</span><i class="mono">system</i></summary>
+            <p>Developed reusable UI components and scalable design patterns for a consistent user experience.</p></details>
+          <details><summary><span>Interactive Prototyping</span><i class="mono">prototype</i></summary>
+            <p>Built high-fidelity prototypes and developer-ready design specifications.</p></details>
+        </div>
+        <div class="cs-duo">
+          <img src="assets/aifelse/prev2.webp" width="1168" height="706" loading="lazy" alt="AIFELSE website section 'Task Management: assign, prioritize, and adapt tasks dynamically based on workload and context', with a laptop on a violet-to-cyan gradient" data-zoom>
+          <img src="assets/aifelse/prev3.webp" width="1168" height="706" loading="lazy" alt="AIFELSE website section 'Performance Evaluation: AI-generated productivity reports', with a laptop showing a Task Analysis panel" data-zoom>
+        </div>
+      </section>
+
+      <section class="cs-sec" id="ax-ia">
+        <div class="cs-head2">
+          <p class="mono cs-label">{ information architecture }</p>
+          <p>Mapped the platform's content and navigation to create a seamless and intuitive user experience.</p>
+        </div>
+        <div class="ax-ia" role="list" aria-label="Site map">
+          <div class="ax-col" role="listitem"><b>Dashboard</b><ul><li>Today's Task</li><li>Time In / Time Out</li><li>Task Status</li></ul></div>
+          <div class="ax-col" role="listitem"><b>Task Manager</b><ul><li>Create Task<span class="ax-ai mono">AI writing assistant</span></li><li>My Tasks</li><li>Task Details</li></ul></div>
+          <div class="ax-col" role="listitem"><b>Time Entries</b><ul><li>Daily Logs</li><li>Work Hours</li><li>Productivity %</li></ul></div>
+          <div class="ax-col ax-col--wide" role="listitem"><b>Productivity Report</b>
+            <div class="ax-sub">
+              <ul><li class="ax-ai-head"><span class="ax-ai mono">start of day analysis</span></li><li>Adjusted SP</li><li>Suggestions</li><li>Workload Level</li></ul>
+              <ul><li class="ax-ai-head"><span class="ax-ai mono">end of day analysis</span></li><li>Completed Tasks</li><li>Task Volume</li><li>Time Management</li><li>EOD Summary</li><li>Task Quality</li></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cs-sec cs-hmw ax-hmw2">
+        <p class="mono cs-label">{ how might we }</p>
+        <h4>How can we create an <strong>AI agent</strong> that generates <em>transparent</em>, <em>contextual</em>, and <em>data-driven</em> productivity evaluations?</h4>
+      </section>
+
+      <section class="cs-sec" id="ax-ai">
+        <div class="cs-head2">
+          <p class="mono cs-label">{ ai evaluation framework }</p>
+          <p>To generate fair and meaningful productivity reports, the AI agent evaluates multiple contextual data sources instead of relying solely on completed tasks or hours worked.</p>
+        </div>
+        <div class="ax-bar" aria-hidden="true">
+          <span style="--w:35%" data-k="0">35%</span><span style="--w:25%" data-k="1">25%</span><span style="--w:20%" data-k="2">20%</span><span style="--w:20%" data-k="3">20%</span>
+        </div>
+        <ul class="ax-weights" role="list">
+          <li tabindex="0" data-k="0"><b>35%</b><h5>Historical Task Performance</h5><p>Previous task history, completion trends, work quality, consistency</p></li>
+          <li tabindex="0" data-k="1"><b>25%</b><h5>Project Context</h5><p>Project complexity, task priority, estimated effort, project requirements</p></li>
+          <li tabindex="0" data-k="2"><b>20%</b><h5>Employee Profile</h5><p>Job position, seniority level, years of experience, skill proficiency</p></li>
+          <li tabindex="0" data-k="3"><b>20%</b><h5>Work Session Data</h5><p>Time in/out, timeout remarks, task status, work duration</p></li>
+        </ul>
+      </section>
+
+      <section class="cs-sec" id="ax-mockups">
+        <div class="cs-head2">
+          <p class="mono cs-label">{ mockups }</p>
+          <p>Designed high-fidelity mockups that transformed wireframes into a polished, AI-driven workspace. The interface prioritized clarity, efficiency, and seamless interactions to help users manage tasks, collaborate, and track performance with ease.</p>
+        </div>
+        <div class="ax-tour">
+          <div class="ax-steps" role="tablist" aria-label="Product tour" aria-orientation="vertical">
+            <button type="button" role="tab" aria-selected="true" aria-controls="ax-m1" id="ax-s1"><b class="mono">01</b><span>Create tasks manually, import from Jira, or reuse previous tasks to save time.</span></button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="ax-m2" id="ax-s2" tabindex="-1"><b class="mono">02</b><span>Use the AI Writing Assistant to instantly generate or enhance task details.</span></button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="ax-m3" id="ax-s3" tabindex="-1"><b class="mono">03</b><span>Complete or update your profile to receive more personalized AI suggestions and insights.</span></button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="ax-m4" id="ax-s4" tabindex="-1"><b class="mono">04</b><span>Track your workday with time in/out and receive an AI-powered productivity report.</span></button>
+          </div>
+          <div class="ax-screen">
+            <figure class="ax-shot is-on" id="ax-m1" role="tabpanel" aria-labelledby="ax-s1"><img src="assets/aifelse/mock1.webp" width="708" height="442" loading="lazy" alt="Today's Task screen: a task input with a new-task menu, workload, story points and time cards, and a list of tasks" data-zoom></figure>
+            <figure class="ax-shot" id="ax-m2" role="tabpanel" aria-labelledby="ax-s2" hidden><img src="assets/aifelse/mock2.webp" width="708" height="442" loading="lazy" alt="Task details modal with the AI Writing Assistant enhancing the description and acceptance criteria" data-zoom></figure>
+            <figure class="ax-shot" id="ax-m3" role="tabpanel" aria-labelledby="ax-s3" hidden><img src="assets/aifelse/mock3.webp" width="708" height="442" loading="lazy" alt="Profile page with personal information, emergency contact, work experience and skills" data-zoom></figure>
+            <figure class="ax-shot" id="ax-m4" role="tabpanel" aria-labelledby="ax-s4" hidden><img src="assets/aifelse/mock4.webp" width="708" height="442" loading="lazy" alt="Productivity Report panel scoring the day as High Performer, with start- and end-of-day analysis tabs" data-zoom></figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="cs-sec" id="ax-marketing">
+        <div class="cs-head2">
+          <p class="mono cs-label">{ marketing collaterals }</p>
+          <p>Created marketing assets to communicate AIFELSE's value proposition and strengthen its brand presence across digital platforms.</p>
+        </div>
+        <div class="ax-social"><img src="assets/aifelse/social.webp?v=3" width="2000" height="649" loading="lazy" alt="Five AIFELSE social posts: a workload-status graphic, 'Your Work. AI-Assisted', an Instagram carousel 'How aifelse works for you', 'What AI means at aifelse', and 'Why Teams fail at Task Management'" data-zoom></div>
+      </section>
+
+      <section class="cs-sec cs-reflect" id="ax-reflection">
+        <p class="mono cs-label">{ reflection }</p>
+        <blockquote class="cs-quote">Designing AIFELSE challenged me to simplify complex workflows into intuitive AI-powered experiences. Throughout the project, our team continuously refined the AI agents and core workflows to create a product that balanced user needs, technical capabilities, and business goals. It reinforced that <mark>great design is an iterative process</mark> driven by collaboration, feedback, and continuous improvement.</blockquote>
+        <p class="cs-pills mono"><span>time tracking</span><span>ai</span><span>productivity</span><span>collaboration</span></p>
+        <button type="button" class="cs-next mono" data-pm="next">next project <span aria-hidden="true">&rarr;</span></button>
+      </section>
+    </div>
+  </template>
+
+  <template id="case-digijob">
+    <div class="cs cs--dj" style="--cs-pink:#03A9F4;--cs-blue:#7A5AF8;--cs-black:#0F1B2D">
+      <header class="cs-hero">
+        <div class="cs-banner">
+          <img src="assets/digijob/banner.png" width="1542" height="798" alt="Digijob by IFELSE logo above the talent profile page, showing John Smith's summary, work experience, contact details and a profile completion prompt" data-zoom>
+        </div>
+        <div class="cs-intro">
+          <div>
+            <p class="mono cs-kicker"><i></i>hr · recruitment</p>
+            <h3 class="cs-title">Talent Hiring Platform for Clients, Recruiters and Talent</h3>
+          </div>
+          <div class="cs-aud">
+            <p class="mono cs-aud-label">target audience</p>
+            <p class="cs-aud-text">Companies hiring remote talent, the sales, recruiting and admin teams who place them, and the talent applying for roles</p>
+          </div>
+          <dl class="cs-meta mono">
+            <div><dt>year</dt><dd>2025</dd></div>
+            <div><dt>role</dt><dd>UI/UX Designer</dd></div>
+            <div><dt>tools</dt><dd>Figma</dd></div>
+            <div><dt>scope</dt><dd>Web platform, 5 roles</dd></div>
+          </dl>
+        </div>
+      </header>
+
+      <nav class="cs-toc mono" aria-label="Case study sections">
+        <a href="#dj-overview">overview</a><a href="#dj-scope">scope</a><a href="#dj-flows">user flows</a><a href="#dj-matching">matching</a><a href="#dj-ia">architecture</a><a href="#dj-branding">branding</a><a href="#dj-reflection">reflection</a>
+      </nav>
+
+      <section class="cs-sec cs-split" id="dj-overview">
+        <div class="cs-card">
+          <p class="mono cs-label">{ project overview }</p>
+          <p><strong>Digijob is a hiring platform by ifelse</strong> that connects companies with vetted talent, from the first request to a signed contract.</p>
+          <p>Clients request talent or a project. Sales reviews the request and sets up the agreement, recruiters find and endorse candidates, admins handle payment, and talent apply for jobs and sign their contracts on the same platform.</p>
+        </div>
+        <div class="cs-card cs-card--problem">
+          <p class="mono cs-label">{ project goal }</p>
+          <p>A single hire passes through five people and a dozen steps, and it was easy for anyone to lose track of where things stood.</p>
+          <p>The goal was to put every request on one shared pipeline, so each role sees what it needs to do next and clients always know how far along their hire is.</p>
+        </div>
+      </section>
+
+      <section class="cs-sec cs-hmw ax-hmw dj-hmw2">
+        <p class="mono cs-label">{ how might we }</p>
+        <h4>How might we keep <span class="ax-pill ax-pill--ink">clients<i class="ax-cursor mono" aria-hidden="true">recruiter</i></span>, sales, recruiters and <span class="ax-pill ax-pill--glow">talent</span> on the same page from request to hire?</h4>
+      </section>
+
+      <section class="cs-sec" id="dj-scope">
+        <p class="mono cs-label">{ scope of work }</p>
+        <div class="cs-acc">
+          <details open><summary><span>User Flows</span><i class="mono">flows</i></summary>
+            <p>Mapped the full talent request pipeline across client, sales, recruiter and admin, plus the talent pool, job management and sign-up flows.</p></details>
+          <details><summary><span>Role-Based Dashboards</span><i class="mono">ux/ui</i></summary>
+            <p>Designed a separate workspace for each role, built around the requests and tasks that role owns.</p></details>
+          <details><summary><span>Public Site &amp; Careers</span><i class="mono">web</i></summary>
+            <p>Designed the landing pages for clients and talent, the careers page, and sign-up and login.</p></details>
+          <details><summary><span>Style Guide</span><i class="mono">system</i></summary>
+            <p>Built shared components, icons and status badges so every role's screens use the same visual language.</p></details>
+        </div>
+      </section>
+
+      <section class="cs-sec" id="dj-flows">
+        <div class="cs-head2">
+          <p class="mono cs-label">{ user flows }</p>
+          <p>The talent request is the core flow. It starts with the client, moves through sales for the meeting and MSA, goes to a recruiter for candidates, and comes back to the client for the final interview, contract and payment. Recruiters also manage the talent pool and job posts, while talent browse jobs, apply and sign their contracts.</p>
+        </div>
+        <div class="uf">
+          <div class="uf-top">
+            <ul class="uf-legend mono" role="list">
+              <li><span class="uf-k uf-k--t"></span>start / end</li>
+              <li><span class="uf-k uf-k--s"></span>client / talent</li>
+              <li><span class="uf-k uf-k--y"></span>digijob team</li>
+              <li><span class="uf-k uf-k--d"></span>decision</li>
+              <li><span class="uf-k uf-k--e"></span>rejected</li>
+            </ul>
+          </div>
+          <div class="uf-board" tabindex="0" role="region" aria-label="Digijob user flow diagram">
+           <div class="uf-lanes">
+
+            <div class="uf-lane">
+              <p class="uf-name mono">01 · talent request</p>
+              <div class="uf-track">
+                <span class="uf-t">Request talent</span><i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-n uf-n--sys">Sales reviews</span><i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-n">Initial meeting</span><i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-n">Sign MSA</span><i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-n uf-n--sys">Assign recruiter</span><i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-n uf-n--sys">Endorse candidates</span><i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-n">Final interview</span><i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-t">Approved</span>
+              </div>
+            </div>
+
+            <div class="uf-lane">
+              <p class="uf-name mono">02 · contract &amp; payment</p>
+              <div class="uf-track">
+                <span class="uf-t">Candidate approved</span><i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-d"><span>Hire type?</span></span>
+                <div class="uf-fork uf-fork--merge">
+                  <div class="uf-br"><b class="uf-tag mono">contract</b><i class="uf-a" aria-hidden="true"></i>
+                    <span class="uf-n">Digital contract</span>
+                  </div>
+                  <div class="uf-br"><b class="uf-tag mono">placement</b><i class="uf-a" aria-hidden="true"></i>
+                    <span class="uf-n">Staff aug / direct</span>
+                  </div>
+                </div>
+                <i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-n">Payment</span><i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-n uf-n--sys">Admin reviews</span><i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-t">Complete</span>
+              </div>
+            </div>
+
+            <div class="uf-lane">
+              <p class="uf-name mono">03 · talent pool</p>
+              <div class="uf-track">
+                <span class="uf-t">Talent pool</span><i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-n uf-n--sys">Receive applications</span><i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-d"><span>Tag as?</span></span>
+                <div class="uf-fork">
+                  <div class="uf-br"><b class="uf-tag mono">screen</b><i class="uf-a" aria-hidden="true"></i><span class="uf-n uf-n--sys">Phone interview</span></div>
+                  <div class="uf-br"><b class="uf-tag mono">match</b><i class="uf-a" aria-hidden="true"></i><span class="uf-t">Endorse to project</span></div>
+                  <div class="uf-br"><b class="uf-tag mono">no fit</b><i class="uf-a" aria-hidden="true"></i><span class="uf-n uf-n--err">Rejected</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="uf-lane">
+              <p class="uf-name mono">04 · apply for a job</p>
+              <div class="uf-track">
+                <span class="uf-t">Job list</span><i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-n">Job details</span><i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-n">Apply</span><i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-n">Interview</span><i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-d"><span>Passed?</span></span>
+                <div class="uf-fork">
+                  <div class="uf-br"><b class="uf-tag mono">yes</b><i class="uf-a" aria-hidden="true"></i>
+                    <span class="uf-n uf-n--sys">Manual verification</span><i class="uf-a" aria-hidden="true"></i>
+                    <span class="uf-n">Sign contract</span><i class="uf-a" aria-hidden="true"></i>
+                    <span class="uf-t">Hired</span>
+                  </div>
+                  <div class="uf-br"><b class="uf-tag mono">no</b><i class="uf-a" aria-hidden="true"></i>
+                    <span class="uf-n uf-n--err">Back to job list</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="uf-lane">
+              <p class="uf-name mono">05 · sign in</p>
+              <div class="uf-track">
+                <span class="uf-t">Home page</span><i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-d"><span>Client or talent?</span></span>
+                <div class="uf-fork">
+                  <div class="uf-br"><b class="uf-tag mono">client</b><i class="uf-a" aria-hidden="true"></i>
+                    <span class="uf-n">Client landing</span><i class="uf-a" aria-hidden="true"></i>
+                    <span class="uf-n">Sign up / log in</span><i class="uf-a" aria-hidden="true"></i>
+                    <span class="uf-t">Client dashboard</span>
+                  </div>
+                  <div class="uf-br"><b class="uf-tag mono">talent</b><i class="uf-a" aria-hidden="true"></i>
+                    <span class="uf-n">Talent landing</span><i class="uf-a" aria-hidden="true"></i>
+                    <span class="uf-n">Sign up / log in</span><i class="uf-a" aria-hidden="true"></i>
+                    <span class="uf-t">Talent dashboard</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+           </div>
+          </div>
+        </div>
+        <p class="mono cs-label px-screens-label">{ mockups }</p>
+        <p class="px-note">Every request shows its current status badge and the next step, so nobody has to ask where a hire stands.</p>
+        <div class="px-mocks dj-mocks">
+          <figure><div class="dj-shot dj-shot--scroll"><img src="assets/digijob/landing.jpg" width="1440" height="6788" loading="lazy" alt="Digijob landing page: a hero for hiring top professionals and remote workers, job and hiring sections, a product showcase, FAQs and client testimonials" data-zoom></div><figcaption><b class="mono">01</b>Landing page</figcaption></figure>
+          <figure><div class="dj-shot"><img src="assets/digijob/clientdashboard.png" width="1520" height="1000" loading="lazy" alt="Client view of Talent Request: a table of requests by role, with statuses from endorsement and scheduled meeting to contract signing, payment and completed" data-zoom></div><figcaption><b class="mono">02</b>Client talent requests</figcaption></figure>
+          <figure><div class="dj-shot"><img src="assets/digijob/talentrequest.png" width="1520" height="1016" loading="lazy" alt="Recruiter talent pool: candidates listed with position, years of experience, expected and current salary, location and a review, blocked or endorsement status" data-zoom></div><figcaption><b class="mono">03</b>Recruiter talent pool</figcaption></figure>
+          <figure><div class="dj-shot"><img src="assets/digijob/endorse.png" width="1515" height="1087" loading="lazy" alt="Candidate interview page: strong compatibility, an initial interview slot with Join Meeting and Add Minutes, the assigned interviewer and an Endorse to Client button" data-zoom></div><figcaption><b class="mono">04</b>Interview and endorse</figcaption></figure>
+        </div>
+      </section>
+
+      <section class="cs-sec dj-matchsec" id="dj-matching">
+        <div class="cs-head2">
+          <p class="mono cs-label">{ how talent gets matched }</p>
+          <p>Digijob doesn't auto-assign people. A recruiter narrows the talent pool using what the client asked for and what each applicant shared, interviews and verifies the best fits, then endorses them to the client's request. The client makes the final call.</p>
+        </div>
+        <ol class="px-dec dj-match" role="list">
+          <li><p class="mono dj-who">client</p><h5>Describe the role</h5><p>The client's talent request sets the role, requirements, skills and experience level.</p><ul class="dj-sig mono" role="list"><li>role</li><li>skills</li><li>experience level</li></ul></li>
+          <li><p class="mono dj-who">talent</p><h5>Pre-screen on apply</h5><p>Applicants answer questions on years of role and industry experience and English level, so every profile can be compared.</p><ul class="dj-sig mono" role="list"><li>years of experience</li><li>industry</li><li>english level</li></ul></li>
+          <li><p class="mono dj-who">recruiter</p><h5>Shortlist from the pool</h5><p>Recruiters filter the talent pool and check each profile's compatibility score against the request.</p><ul class="dj-sig mono" role="list"><li>compatibility</li><li>location</li><li>salary range</li><li>tags</li></ul></li>
+          <li><p class="mono dj-who">recruiter</p><h5>Interview and verify</h5><p>The talent picks an interview slot, the recruiter logs remarks, and clients can ask for manual verification.</p><ul class="dj-sig mono" role="list"><li>initial interview</li><li>remarks</li><li>verification</li></ul></li>
+          <li><p class="mono dj-who">recruiter → client</p><h5>Endorse to the request</h5><p>The recruiter endorses the talent to the matching request, and the client reviews them and sets a final interview.</p><ul class="dj-sig mono" role="list"><li>endorsed</li><li>final interview</li><li>approved</li></ul></li>
+        </ol>
+      </section>
+
+      <section class="cs-sec" id="dj-ia">
+        <div class="cs-head2">
+          <p class="mono cs-label">{ information architecture }</p>
+          <p>Digijob is one platform with a different workspace for each role. The public site sends clients and talent to their own sign-up, and inside, each dashboard is built around the requests that role owns.</p>
+        </div>
+        <div class="ax-ia dj-ia">
+          <div class="ax-col"><b>Public site</b><ul><li>Home</li><li>Client Landing</li><li>Talent Landing</li><li>Careers</li><li>Sign Up &amp; Login</li></ul></div>
+          <div class="ax-col"><b>Client</b><ul><li>Home</li><li>Talent Requests</li><li>Project Requests</li><li>Completed Projects</li><li>Calendar</li></ul></div>
+          <div class="ax-col"><b>Digijob team</b><ul><li>Sales: Request Review</li><li>Recruiter: Talent Pool</li><li>Recruiter: Job Management</li><li>Admin: Payments</li><li>Project Managers</li></ul></div>
+          <div class="ax-col"><b>Talent</b><ul><li>Job List</li><li>Applications</li><li>Interviews</li><li>Digital Contract</li><li>Account</li></ul></div>
+        </div>
+      </section>
+
+      <section class="cs-sec" id="dj-branding">
+        <div class="cs-head2">
+          <p class="mono cs-label">{ branding }</p>
+          <p>The Digijob mark pairs a rounded, friendly wordmark with a connected "i" that stands for matching people with work. A bright light blue leads the palette, with indigo as the accent and calm slate grays for text, so dashboards full of data still feel light.</p>
+        </div>
+        <div class="dj-brand">
+          <div class="dj-brand-logo"><img src="assets/digijob/logo.png" width="416" height="189" alt="Digijob by IFELSE logo"></div>
+          <div class="dj-brand-card">
+            <p class="mono">colors</p>
+            <ul class="dj-swatches" role="list">
+              <li style="--c:#03A9F4"><b>Light Blue</b><span class="mono">#03A9F4</span></li>
+              <li style="--c:#5B7CFA"><b>Indigo</b><span class="mono">#5B7CFA</span></li>
+              <li style="--c:#3D3D3D"><b>Charcoal</b><span class="mono">#3D3D3D</span></li>
+              <li style="--c:#525F7F"><b>Slate</b><span class="mono">#525F7F</span></li>
+              <li style="--c:#637381"><b>Gray</b><span class="mono">#637381</span></li>
+            </ul>
+          </div>
+          <div class="dj-brand-card dj-type">
+            <p class="mono">typeface</p>
+            <span class="dj-type-aa" aria-hidden="true">Aa</span>
+            <b>Open Sans</b>
+            <span class="mono">regular · semibold · bold</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="cs-sec cs-reflect" id="dj-reflection">
+        <p class="mono cs-label">{ reflection }</p>
+        <blockquote class="cs-quote">Designing Digijob taught me that with this many people involved, <mark>the hard part is the handoffs</mark>. Mapping who does what at each step came before any screen, and it shaped every dashboard I designed after that.</blockquote>
+        <p class="cs-pills mono"><span>hr tech</span><span>recruitment</span><span>web app</span></p>
+        <button type="button" class="cs-next mono" data-pm="next">next project <span aria-hidden="true">&rarr;</span></button>
+      </section>
+    </div>
+  </template>
+
+  <template id="case-plux">
+    <div class="cs cs--px" style="--cs-pink:#2251F0;--cs-blue:#16A37B;--cs-black:#0E1220">
+      <header class="cs-hero">
+        <div class="cs-banner">
+          <img src="assets/plux/plux/banner.png" width="1542" height="798" alt="PLUX Wallet banner: the X Wallet logo on a blue gradient above a phone showing the wallet home, with BNB, TRON and Cardano coins" data-zoom>
+        </div>
+        <div class="cs-intro">
+          <div>
+            <p class="mono cs-kicker"><i></i>fintech · wallet</p>
+            <h3 class="cs-title">Digital Asset Wallet for Everyday Finance</h3>
+          </div>
+          <div class="cs-aud">
+            <p class="mono cs-aud-label">target audience</p>
+            <p class="cs-aud-text">Crypto holders who want to earn on, move and spend USDT as easily as cash</p>
+          </div>
+          <dl class="cs-meta mono">
+            <div><dt>year</dt><dd>2025–2026</dd></div>
+            <div><dt>role</dt><dd>Product Designer, QA</dd></div>
+            <div><dt>tools</dt><dd>Figma</dd></div>
+            <div><dt>scope</dt><dd>V1 earning, V2 wallet</dd></div>
+          </dl>
+        </div>
+      </header>
+
+      <nav class="cs-toc mono" aria-label="Case study sections">
+        <a href="#px-overview">overview</a><a href="#px-scope">scope</a><a href="#px-flows">user flows</a><a href="#px-ia">architecture</a><a href="#px-decisions">decisions</a><a href="#px-system">design system</a><a href="#px-reflection">reflection</a>
+      </nav>
+
+      <section class="cs-sec cs-split" id="px-overview">
+        <div class="cs-card">
+          <p class="mono cs-label">{ project overview }</p>
+          <p><strong>PLUX Wallet is a digital asset app</strong> that turns crypto into money people can use every day.</p>
+          <p>I designed it across two versions. V1 launched the earning side: flexible and locked USDT staking, memberships, and crypto-backed loans. V2 rebuilt the everyday wallet core: sign-up and security, deposits, withdrawals, markets and FX rates, transaction history, and in-app support.</p>
+        </div>
+        <div class="cs-card cs-card--problem">
+          <p class="mono cs-label">{ project goal }</p>
+          <p>Crypto can feel intimidating, so the goal was to make PLUX Wallet feel safe and simple.</p>
+          <p>In V1 that meant making staking and crypto-backed loans easy to understand. In V2 it meant making everyday deposits, withdrawals, and support as dependable as a banking app.</p>
+        </div>
+      </section>
+
+      <section class="cs-sec cs-hmw ax-hmw px-hmw2">
+        <p class="mono cs-label">{ how might we }</p>
+        <h4>How might we make earning, moving, and spending crypto feel as <span class="ax-pill ax-pill--ink">safe<i class="ax-cursor mono" aria-hidden="true">user</i></span> as everyday <span class="ax-pill ax-pill--glow">banking</span>?</h4>
+      </section>
+
+      <section class="cs-sec" id="px-scope">
+        <p class="mono cs-label">{ scope of work }</p>
+        <div class="cs-acc">
+          <details open><summary><span>Competitive Analysis</span><i class="mono">research</i></summary>
+            <p>Reviewed leading crypto wallets and earning platforms to see how they handle trust, fees, and complex money flows, and where PLUX Wallet could stand out.</p></details>
+          <details><summary><span>End-to-End UX/UI</span><i class="mono">ux/ui</i></summary>
+            <p>Designed V1's staking, loan, and membership journeys, then the V2 wallet: onboarding, deposits, withdrawals, markets, transaction history, support, and settings.</p></details>
+          <details><summary><span>User Flows</span><i class="mono">flows</i></summary>
+            <p>Mapped every money-moving journey (deposit, stake, borrow, repay, withdraw) to cut steps and make each decision point clear.</p></details>
+          <details><summary><span>Prototyping &amp; QA</span><i class="mono">qa</i></summary>
+            <p>Built high-fidelity prototypes and developer-ready specs, then checked builds against the designs before release.</p></details>
+        </div>
+        <ul class="px-stats" role="list">
+          <li><b>85+</b><h5>screens</h5><p>Designed across onboarding, home, deposits, withdrawals, transaction history, support, and settings.</p></li>
+          <li><b>2</b><h5>themes, one token set</h5><p>All screens share one token system, so light and dark mode stay in sync.</p></li>
+          <li><b>100+</b><h5>test cases</h5><p>Written and run across deposits, withdrawals, passcode recovery and error states.</p></li>
+        </ul>
+      </section>
+
+      <section class="cs-sec" id="px-flows">
+        <div class="cs-head2">
+          <p class="mono cs-label">{ user flows }</p>
+          <p>V1 mapped the earning paths: membership tier, flexible or locked terms, collateral, and repayment. V2 added the everyday flows: sign-up with passcode setup, deposits, verified withdrawals, and getting help from any transaction. Each one tells users where their money is and what happens next.</p>
+        </div>
+        <div class="uf">
+          <div class="uf-top">
+            <ul class="uf-legend mono" role="list">
+              <li><span class="uf-k uf-k--t"></span>start / end</li>
+              <li><span class="uf-k uf-k--s"></span>user step</li>
+              <li><span class="uf-k uf-k--y"></span>system</li>
+              <li><span class="uf-k uf-k--d"></span>decision</li>
+              <li><span class="uf-k uf-k--e"></span>error</li>
+            </ul>
+          </div>
+          <div class="uf-board" tabindex="0" role="region" aria-label="PLUX Wallet user flow diagram">
+           <div class="uf-lanes">
+
+            <div class="uf-lane">
+              <p class="uf-name mono">01 · onboarding</p>
+              <div class="uf-track">
+                <span class="uf-t">Open app</span><i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-d"><span>Has an account?</span></span>
+                <div class="uf-fork uf-fork--merge">
+                  <div class="uf-br"><b class="uf-tag mono">no</b><i class="uf-a" aria-hidden="true"></i>
+                    <span class="uf-n">Email + code</span><i class="uf-a" aria-hidden="true"></i>
+                    <span class="uf-n">Set password</span><i class="uf-a" aria-hidden="true"></i>
+                    <span class="uf-n">Set passcode</span>
+                  </div>
+                  <div class="uf-br"><b class="uf-tag mono">yes</b><i class="uf-a" aria-hidden="true"></i>
+                    <span class="uf-n">Sign in</span><i class="uf-a" aria-hidden="true"></i>
+                    <span class="uf-n">Passcode</span>
+                  </div>
+                </div>
+                <i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-t">Home</span>
+              </div>
+            </div>
+
+            <div class="uf-lane">
+              <p class="uf-name mono">02 · deposit</p>
+              <div class="uf-track">
+                <span class="uf-t">Deposit</span><i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-n">Select network</span><i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-d"><span>First deposit?</span></span>
+                <div class="uf-fork uf-fork--merge">
+                  <div class="uf-br"><b class="uf-tag mono">yes</b><i class="uf-a" aria-hidden="true"></i>
+                    <span class="uf-n uf-n--sys">Generate address</span><i class="uf-a" aria-hidden="true"></i>
+                    <span class="uf-n">Risk notice</span>
+                  </div>
+                  <div class="uf-br"><b class="uf-tag mono">no</b></div>
+                </div>
+                <i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-n">Address + QR</span><i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-n uf-n--sys">20 confirmations</span><i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-t">Credited</span>
+              </div>
+            </div>
+
+            <div class="uf-lane">
+              <p class="uf-name mono">03 · withdraw</p>
+              <div class="uf-track">
+                <span class="uf-t">Withdraw</span><i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-n">Amount, address, network</span><i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-d"><span>Valid?</span></span>
+                <div class="uf-fork">
+                  <div class="uf-br"><b class="uf-tag mono">yes</b><i class="uf-a" aria-hidden="true"></i>
+                    <span class="uf-n">Confirm</span><i class="uf-a" aria-hidden="true"></i>
+                    <span class="uf-n">Passcode + OTP</span><i class="uf-a" aria-hidden="true"></i>
+                    <span class="uf-d"><span>Accepted?</span></span>
+                    <div class="uf-fork">
+                      <div class="uf-br"><b class="uf-tag mono">yes</b><i class="uf-a" aria-hidden="true"></i><span class="uf-t">Completed</span></div>
+                      <div class="uf-br"><b class="uf-tag mono">no</b><i class="uf-a" aria-hidden="true"></i><span class="uf-n uf-n--err">Failed, retry</span></div>
+                    </div>
+                  </div>
+                  <div class="uf-br"><b class="uf-tag mono">no</b><i class="uf-a" aria-hidden="true"></i>
+                    <span class="uf-n uf-n--err">Inline error, fix and retry</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="uf-lane">
+              <p class="uf-name mono">04 · get help</p>
+              <div class="uf-track">
+                <span class="uf-t">History</span><i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-n">Transaction details</span><i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-n">Get help</span><i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-n">Report with proof</span><i class="uf-a" aria-hidden="true"></i>
+                <span class="uf-t">Ticket tracked</span>
+              </div>
+            </div>
+
+           </div>
+          </div>
+        </div>
+        <p class="mono cs-label px-screens-label">{ mockups }</p>
+        <p class="px-note">The interface puts numbers first: balances, rewards, and loan terms lead every screen, and each confirmation spells out exactly what users are committing to before they tap.</p>
+        <div class="px-mocks">
+          <figure><img src="assets/plux/plux/mockup1.png" width="402" height="840" loading="lazy" alt="Welcome screen: 'Bring Digital Assets into Everyday Life' with USDT, Bitcoin, Ethereum and Solana coins and a Get started now button" data-zoom><figcaption><b class="mono">01</b>Welcome</figcaption></figure>
+          <figure><img src="assets/plux/plux/mockup2.png" width="402" height="871" loading="lazy" alt="Wallet home: total balance of 67,819.07 USDT with its KRW value, Deposit, Withdraw and History buttons, and an asset list" data-zoom><figcaption><b class="mono">02</b>Wallet home</figcaption></figure>
+          <figure><img src="assets/plux/plux/mockup3.png" width="402" height="930" loading="lazy" alt="Deposit USDT on TRC-20 for a first-time user, with a Get address button" data-zoom><figcaption><b class="mono">03</b>Get deposit address</figcaption></figure>
+          <figure><img src="assets/plux/plux/mockup5.png?v=2" width="402" height="967" loading="lazy" alt="Confirm withdrawal: 1,000 USDT on ETH (ERC-20), 1 USDT network fee, total deducted, an irreversibility warning and a slide-to-confirm control" data-zoom><figcaption><b class="mono">04</b>Confirm withdrawal</figcaption></figure>
+          <figure><img src="assets/plux/plux/mockup4.png?v=2" width="402" height="1059" loading="lazy" alt="Ticket Submitted: ticket ID, submission date, issue type Unauthorized Transaction, and status Under Review, with View ticket and Back to Support buttons" data-zoom><figcaption><b class="mono">05</b>Support ticket submitted</figcaption></figure>
+        </div>
+      </section>
+
+      <section class="cs-sec" id="px-ia">
+        <div class="cs-head2">
+          <p class="mono cs-label">{ information architecture }</p>
+          <p>V1 was built around three jobs: Home to check balances, Earn to grow assets, and Loans to get cash without selling. V2 shifted the focus to daily use, with a three-tab structure: Home for money in and out, Market for rates and conversion, and More for account, support, and settings.</p>
+        </div>
+        <div class="cs-tabs mono" role="tablist" aria-label="Version">
+          <button type="button" role="tab" aria-selected="true" aria-controls="px-ia-v2" id="px-t-v2">v2 · everyday wallet</button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="px-ia-v1" id="px-t-v1" tabindex="-1">v1 · earning platform</button>
+          <span class="cs-tabs-ink" aria-hidden="true"></span>
+        </div>
+        <div class="ax-ia px-ia is-on" id="px-ia-v2" role="tabpanel" aria-labelledby="px-t-v2">
+          <div class="ax-col"><b>Home</b><ul><li>Wallet Balance</li><li>Deposit</li><li>Withdraw</li><li>Assets</li></ul></div>
+          <div class="ax-col"><b>Market</b><ul><li>FX Rates</li><li>Crypto Conversion</li><li>Markets</li><li>Shopping <span class="px-soon mono">soon</span></li></ul></div>
+          <div class="ax-col"><b>More</b><ul><li>Verification</li><li>Transaction History</li><li>Support &amp; Guides</li><li>Settings</li></ul></div>
+        </div>
+        <div class="ax-ia px-ia px-ia--v1" id="px-ia-v1" role="tabpanel" aria-labelledby="px-t-v1" hidden>
+          <div class="ax-col"><b>Home</b><ul><li>Wallet Balance</li><li>Product Guide</li><li>Membership</li><li>Ads and Promotions</li></ul></div>
+          <div class="ax-col ax-col--wide"><b>Earn / Staking</b>
+            <div class="ax-sub">
+              <ul><li class="ax-ai-head"><span class="px-node mono">wallet</span></li><li>Earn Balance</li><li>Products Availability</li><li>Products History</li></ul>
+              <ul><li class="ax-ai-head"><span class="px-node mono">usdt staking</span></li><li>Locked</li><li>Flexible</li><li>Rewards</li></ul>
+            </div>
+          </div>
+          <div class="ax-col"><b>Loans</b><ul><li>Apply for Loan</li><li>Collateral Selection</li><li>Pay Loan</li><li>Transfer</li></ul></div>
+        </div>
+      </section>
+
+      <section class="cs-sec" id="px-decisions">
+        <p class="mono cs-label">{ key design decisions }</p>
+        <ol class="px-dec" role="list">
+          <li><h5>Catch errors before they cost money</h5><p>Withdrawals can't be undone, so the form flags invalid addresses, network mismatches, minimum and daily limits, and low balance inline, before users ever hit submit.</p></li>
+          <li><h5>Show exactly what lands</h5><p>The confirm screen spells out the network, recipient address, and the final amount users will receive, so there are no surprises after fees.</p></li>
+          <li><h5>Security that doesn't feel like a wall</h5><p>Withdrawals are verified with a passcode and email OTP, while everyday access stays one passcode away.</p></li>
+        </ol>
+      </section>
+
+      <section class="cs-sec" id="px-system">
+        <div class="cs-head2">
+          <p class="mono cs-label">{ design system }</p>
+          <p>I built a light and dark color system: both themes share the same palette primitives, and semantic tokens are bound to Figma variables. Switching modes updates every screen at once, which kept 85+ screens consistent and made dark mode a mode switch instead of a redesign.</p>
+        </div>
+        <div class="px-modes">
+          <div class="px-mode">
+            <p class="mono">light</p>
+            <ul role="list">
+              <li style="--c:#F1F4F8"><span>page</span></li><li style="--c:#FFFFFF"><span>card</span></li><li style="--c:#2251F0"><span>brand</span></li><li style="--c:#16A37B"><span>success</span></li><li style="--c:#F5A623"><span>warning</span></li><li style="--c:#F2607A"><span>error</span></li><li style="--c:#141618"><span>text</span></li>
+            </ul>
+          </div>
+          <div class="px-mode px-mode--dark">
+            <p class="mono">dark</p>
+            <ul role="list">
+              <li style="--c:#0A0B0D"><span>page</span></li><li style="--c:#141618"><span>card</span></li><li style="--c:#5C85FF"><span>brand</span></li><li style="--c:#2BC48F"><span>success</span></li><li style="--c:#F5A623"><span>warning</span></li><li style="--c:#F2607A"><span>error</span></li><li style="--c:#FFFFFF"><span>text</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="cs-sec cs-reflect" id="px-reflection">
+        <p class="mono cs-label">{ reflection }</p>
+        <blockquote class="cs-quote">Working on PLUX Wallet taught me that in fintech, <mark>clear design builds trust</mark>. I was the designer and the QA, so after designing a flow, I'd try to break it. That changed how I looked at my work. A vague error message or a missing network label seems small in Figma, but during a real withdrawal it can make someone lose money. That's why I focused on getting those details right.</blockquote>
+        <p class="cs-pills mono"><span>fintech</span><span>digital assets</span><span>crypto wallet</span></p>
+        <button type="button" class="cs-next mono" data-pm="next">next project <span aria-hidden="true">&rarr;</span></button>
+      </section>
+    </div>
+  </template>
+
+  <!-- ============ VAGABOND & DASH (NFT) CASE STUDY ============ shown in the project modal for the NFT card (assets in assets/NFT designs/) -->
+  <template id="case-nft">
+    <div class="cs cs--nf" style="--cs-pink:#E8338A;--cs-blue:#F5A11C;--cs-black:#202020">
+      <header class="cs-hero">
+        <div class="cs-banner">
+          <img src="assets/NFT designs/banner-navy.jpg" width="860" height="644" alt="Vagabond and Dash banner: the two collection logos above a rock-on hand on a pink glow over navy" data-zoom>
+        </div>
+        <div class="cs-intro">
+          <div>
+            <p class="mono cs-kicker"><i></i>web3 · nft</p>
+            <h3 class="cs-title">Vagabond &amp; Dash — NFT Landing Pages</h3>
+          </div>
+          <div class="cs-aud">
+            <p class="mono cs-aud-label">in short</p>
+            <p class="cs-aud-text">Landing pages for two NFT collections, each with its own loud personality.</p>
+          </div>
+          <dl class="cs-meta mono">
+            <div><dt>role</dt><dd>UI/UX Designer</dd></div>
+            <div><dt>platform</dt><dd>Web</dd></div>
+            <div><dt>focus</dt><dd>Landing pages, visual design</dd></div>
+            <div><dt>tags</dt><dd>landing page, visual design, web3</dd></div>
+          </dl>
+        </div>
+      </header>
+
+      <nav class="cs-toc mono" aria-label="Case study sections">
+        <a href="#nf-overview">overview</a><a href="#nf-screens">screens</a>
+      </nav>
+
+      <section class="cs-sec cs-split" id="nf-overview">
+        <div class="cs-card">
+          <p class="mono cs-label">{ overview }</p>
+          <p>Vagabond and Dash each needed a home page that sells the art before anything else. The layouts let the characters lead, keep wallet connection one tap away, and give each collection its own type and colour.</p>
+        </div>
+        <div class="cs-card cs-card--problem">
+          <p class="mono cs-label">{ what I did }</p>
+          <ul class="nf-points" role="list">
+            <li>Designed the Vagabond landing page around its street-style characters</li>
+            <li>Designed the Dash landing page from hero to footer</li>
+            <li>Kept the connect-wallet and collection paths obvious on both</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="cs-sec" id="nf-screens">
+        <div class="cs-head2">
+          <p class="mono cs-label">{ screens }</p>
+          <p>Scroll inside each page to see it from top to bottom, or click to open it full size.</p>
+        </div>
+        <div class="pm-shots">
+          <figure><div class="pm-shot" tabindex="0" aria-label="Vagabond landing page, scrollable"><img src="assets/NFT designs/vagabond.jpg" width="1440" height="1680" loading="lazy" alt="Vagabond landing page: the hand-lettered Vagabond logo surrounded by illustrated characters, then a dark Discover Collection section with a glowing horned character" data-zoom></div><figcaption><b class="mono">01</b>Vagabond landing page</figcaption></figure>
+          <figure><div class="pm-shot" tabindex="0" aria-label="Dash landing page, scrollable"><img src="assets/NFT designs/dash.jpg" width="1440" height="6182" loading="lazy" alt="Dash NFT landing page, shown in full from the hero down to the footer" data-zoom></div><figcaption><b class="mono">02</b>Dash landing page</figcaption></figure>
+        </div>
+      </section>
+    </div>
+  </template>
+
+
+  <div class="cursor" aria-hidden="true"><span class="cursor-label"></span></div>
+
+  <script src="js/main.js?v=281" defer></script>
+</body>
+</html>

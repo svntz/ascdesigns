@@ -1,0 +1,6 @@
+# macOS
+.DS_Store
+
+# local tooling (preview server, design-tool cache)
+.claude/
+.impeccable/
