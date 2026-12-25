@@ -1,3 +1,80 @@
+/* fonts: the latin files from Google Fonts, served from here so the text does not wait for another site (license: fonts/OFL.txt) */
+@font-face {
+  font-family: 'Caveat';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(../fonts/caveat.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/inter-tight.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(../fonts/inter-tight.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(../fonts/inter-tight.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/jetbrains-mono.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(../fonts/jetbrains-mono.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Open Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(../fonts/open-sans.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Open Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(../fonts/open-sans.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Open Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(../fonts/open-sans.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 /* =========================================================
    Alyssa Comia — portfolio
    Brand tokens are placeholders: swap these when your brand is ready.
@@ -160,7 +237,7 @@ button { font: inherit; color: inherit; }
 }
 .chip {
   display: inline-block; position: relative;
-  height: 0.92em; width: 1.4em;           /* width set by JS from the hole's shape */
+  height: 0.92em; width: calc(0.92em * var(--shape, 1.5));   /* JS sets the same width from the hole's shape */
   margin: 0 0.62em;
   vertical-align: -0.12em;
   background-color: transparent;
@@ -176,6 +253,11 @@ button { font: inherit; color: inherit; }
 .chip::before { content: "{"; left: -0.72em; }
 .chip::after  { content: "}"; right: -0.72em; }
 .chip.is-lit { transform: translateY(-6px) rotate(-2deg); }
+/* same shapes as `aspects` in main.js: the headline has its final size before the script runs */
+.chip[data-i="0"] { --shape: 1.35; }
+.chip[data-i="2"] { --shape: 0.8; }
+.chip[data-i="4"] { --shape: 0.78; }
+.chip[data-i="5"] { --shape: 0.75; }
 /* hover: the chip's flower pops out as a shaded 3D bloom */
 .chip { --rx: 0deg; --ry: 0deg; }
 .chip-bloom {
@@ -526,7 +608,7 @@ button { font: inherit; color: inherit; }
   font-size: clamp(56px, 15.5vw, 250px); font-weight: 500; line-height: .9; letter-spacing: -0.05em;
   color: var(--ink);
 }
-.footer-meta { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 24px; padding-top: 6px; border-top: 1px solid var(--line); }
+.footer-meta { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px 24px; margin-top: 24px; padding-top: 6px; border-top: 1px solid var(--line); }
 .to-top { display: inline-flex; align-items: center; color: inherit; text-decoration: none; }
 .to-top:hover { color: var(--ink); }
 
@@ -927,7 +1009,7 @@ html.pm-open .cursor { opacity: 0 !important; }
 .cs--px .cs-quote { max-width: 46ch; font-size: clamp(20px, 2.1vw, 27px); }
 .cs--px .cs-next:hover { background: var(--cs-pink); }
 /* how might we: dark card with the coin */
-.px-hmw { position: relative; padding: clamp(28px, 4vw, 52px); border-radius: 18px; overflow: hidden; color: #fff; background: #000 url("../assets/plux/plux/banner2.png") right center / cover no-repeat; }
+.px-hmw { position: relative; padding: clamp(28px, 4vw, 52px); border-radius: 18px; overflow: hidden; color: #fff; background: #000 url("../assets/plux/plux/banner2.webp") right center / cover no-repeat; }
 .px-hmw-text { position: relative; z-index: 1; max-width: 62%; }
 .px-hmw .cs-label { color: rgb(255 255 255 / .6); }
 .px-hmw h4 { margin: 0; max-width: 22ch; font-size: clamp(24px, 3vw, 38px); font-weight: 500; line-height: 1.2; letter-spacing: -0.03em; text-wrap: balance; }
@@ -970,7 +1052,7 @@ html.pm-open .cursor { opacity: 0 !important; }
 @media (max-width: 860px) {
   .px-mocks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .px-hmw-text { max-width: none; }
-  .px-hmw { background-image: linear-gradient(90deg, rgb(0 0 0 / .75), rgb(0 0 0 / .35)), url("../assets/plux/plux/banner2.png"); background-position: center, 78% center; }
+  .px-hmw { background-image: linear-gradient(90deg, rgb(0 0 0 / .75), rgb(0 0 0 / .35)), url("../assets/plux/plux/banner2.webp"); background-position: center, 78% center; }
   .px-ia, .px-ia--v1 { grid-template-columns: 1fr 1fr; }
   .px-dec { grid-template-columns: 1fr 1fr; }
   .px-dec li { grid-column: auto; }

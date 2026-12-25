@@ -1,0 +1,13 @@
+# css and js: raise the ?v= number in index.html after every change, or visitors keep the old file
+/css/*
+  Cache-Control: public, max-age=31536000, immutable
+/js/*
+  Cache-Control: public, max-age=31536000, immutable
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+# images: kept for a day, then refreshed in the background. To show a new version at once, add ?v=2 to its address
+/assets/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

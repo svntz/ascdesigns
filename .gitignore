@@ -4,3 +4,7 @@
 # local tooling (preview server, design-tool cache)
 .claude/
 .impeccable/
+
+# Cloudflare local files
+.wrangler/
+node_modules/
