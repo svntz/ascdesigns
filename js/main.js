@@ -3031,3 +3031,51 @@ asciiScene('.about-stars', {
     el.hidden = false;
   } catch { /* no number is better than a wrong one */ }
 })();
+
+/* ---------- contact form: sent by the team's contact service, checked for bots by Cloudflare Turnstile ----------
+   Turnstile loads only when someone opens the form, and stays invisible unless it needs a click. */
+(() => {
+  const form = document.querySelector('.write-form');
+  if (!form) return;
+  const status = form.querySelector('[data-write-status]'), button = form.querySelector('button'), box = form.querySelector('[data-human]');
+  const FAILED = 'That did not work. Please use the email address above.';
+  let widget, token = '', waiting = false;
+  const stop = (text) => { waiting = false; button.disabled = false; status.textContent = text; };
+
+  const load = () => {
+    if (document.getElementById('turnstile')) return;
+    const js = document.createElement('script');
+    js.id = 'turnstile'; js.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    js.onload = () => {
+      widget = turnstile.render(box, {
+        sitekey: form.dataset.sitekey, theme: isDarkTheme() ? 'dark' : 'light', appearance: 'interaction-only',
+        callback: (t) => { token = t; if (waiting) send(); },
+        'expired-callback': () => { token = ''; },
+        'error-callback': () => { token = ''; if (waiting) stop(FAILED); },
+      });
+    };
+    js.onerror = () => { js.remove(); if (waiting) stop(FAILED); };   // removed, so the next try loads it again
+    document.head.append(js);
+  };
+
+  async function send() {
+    waiting = false;
+    const data = { ...Object.fromEntries(new FormData(form)), 'cf-turnstile-response': token };
+    let text = FAILED;
+    try {
+      const res = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      if (res.ok) { form.reset(); text = 'Sent, thank you!'; }
+      else if (res.status === 429) text = 'Too many messages. Please wait a minute.';
+    } catch { /* offline: say it failed */ }
+    stop(text);
+    token = ''; turnstile.reset(widget);                              // a check works for one message only
+  }
+
+  form.closest('details').addEventListener('toggle', load);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (button.disabled) return;
+    button.disabled = true; status.textContent = 'Sending…';
+    if (token) send(); else { waiting = true; load(); }
+  });
+})();
