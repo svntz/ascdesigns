@@ -1,6 +1,9 @@
 /* Alyssa Comia — portfolio interactions (no dependencies) */
 // dark mode lifts every ASCII ink so the glyphs read on the dark page instead of on white
-const isDarkTheme = () => document.documentElement.dataset.theme === 'dark';
+// (kept in a variable: the drawing loops ask for every glyph)
+let darkTheme = document.documentElement.dataset.theme === 'dark';
+addEventListener('themechange', () => { darkTheme = document.documentElement.dataset.theme === 'dark'; });
+const isDarkTheme = () => darkTheme;
 
 // ---------- 3D props after dark: the backdrop behind a framed render, plus light for the lamp, iPod and laptop ----------
 // (x, y, w, h) is where the render was drawn; points are fractions of the render, measured from the Blender images
@@ -111,7 +114,7 @@ const propGlow = (c, name, x, y, w, h, t = 0) => {
 
   const rng = (s) => () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
-  // each cut-out has the shape of its headline chip (width / height)
+  // each cut-out has the shape of its headline chip (width / height); .chip in styles.css has the same numbers
   const aspects = [1.35, 1.5, 0.8, 1.5, 0.78, 0.75];
   // fallback spots (fractions of the scene) used when a photo replaces the generated desk
   const photoSpots = [[0.06, 0.24], [0.31, 0.08], [0.52, 0.14], [0.71, 0.32], [0.33, 0.5], [0.82, 0.66]];
@@ -2256,8 +2259,8 @@ const propGlow = (c, name, x, y, w, h, t = 0) => {
     }
   }
   const ro = new ResizeObserver((es) => es.forEach((e) => render(e.target)));
-  medias.forEach((m) => ro.observe(m));
-  document.fonts?.ready.then(() => medias.forEach(render));
+  // observing draws each card once, so wait for the font instead of drawing them all twice
+  document.fonts.ready.then(() => medias.forEach((m) => ro.observe(m)));
   addEventListener('themechange', () => medias.forEach(render));
 
   // progress: 0 while you're among the cards, 1 once the section's end has scrolled up past the middle
@@ -2547,7 +2550,7 @@ const propGlow = (c, name, x, y, w, h, t = 0) => {
     if (!soon(i)) open(i);                     // "coming soon" projects don't open yet
   }));
   // warm the TMONG banner so the case study opens with its picture ready
-  cards[0]?.addEventListener('pointerenter', () => { const im = new Image(); im.src = 'assets/tmong/banner.jpg'; }, { once: true });
+  cards[0]?.addEventListener('pointerenter', () => { const im = new Image(); im.src = 'assets/tmong/banner.webp'; }, { once: true });
   dlg.addEventListener('click', (e) => {
     const a = e.target.closest('[data-pm]')?.dataset.pm;
     if (a === 'close') close(); else if (a === 'prev') go(-1); else if (a === 'next') go(1);
@@ -3013,4 +3016,18 @@ asciiScene('.about-stars', {
     t = setTimeout(() => { if (status) status.textContent = ''; }, 1600);
   });
   a.addEventListener('mouseleave', () => { a.dataset.cursor = 'copy email'; });
+})();
+
+/* ---------- visitor counter: one visit per browser session. Stays hidden if the counter can't be reached ---------- */
+(async () => {
+  const el = document.querySelector('[data-visits]');
+  try {
+    const counted = sessionStorage.getItem('counted');
+    const res = await fetch('/api/visits', { method: counted ? 'GET' : 'POST' });
+    const { visits } = await res.json();
+    if (!res.ok || !Number.isInteger(visits)) return;
+    sessionStorage.setItem('counted', '1');
+    el.textContent = `{ visitor no. ${String(visits).padStart(6, '0')} }`;
+    el.hidden = false;
+  } catch { /* no number is better than a wrong one */ }
 })();
