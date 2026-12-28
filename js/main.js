@@ -3071,11 +3071,75 @@ asciiScene('.about-stars', {
     token = ''; turnstile.reset(widget);                              // a check works for one message only
   }
 
-  form.closest('details').addEventListener('toggle', load);
+  // the modal. What was typed stays put if it is closed and opened again
+  const dlg = document.getElementById('write-modal'), opener = document.querySelector('.write-open'), root = document.documentElement;
+  let closing = false;
+  const open = () => {
+    if (dlg.open) return;
+    load();
+    root.style.setProperty('--sbw', `${innerWidth - root.clientWidth}px`);
+    root.classList.add('pm-open'); document.body.style.paddingRight = 'var(--sbw)';
+    dlg.showModal();
+    // start in the first field, except on touch, where that would throw the keyboard up at once
+    (matchMedia('(pointer: fine)').matches ? form.elements.name : dlg.querySelector('.pm-close')).focus({ focusVisible: false });
+    requestAnimationFrame(() => requestAnimationFrame(() => dlg.classList.add('is-in')));
+  };
+  const close = () => {
+    if (!dlg.open || closing) return;
+    closing = true; dlg.classList.remove('is-in');
+    setTimeout(() => {
+      dlg.close(); closing = false;
+      root.classList.remove('pm-open'); document.body.style.paddingRight = '';
+      opener.focus({ preventScroll: true, focusVisible: false });
+    }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 160 : 320);
+  };
+  opener.addEventListener('click', open);
+  dlg.addEventListener('click', (e) => { if (e.target.closest('[data-write="close"]')) close(); });
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (button.disabled) return;
     button.disabled = true; status.textContent = 'Sending…';
     if (token) send(); else { waiting = true; load(); }
   });
+})();
+
+/* ---------- send button: turns to ASCII on hover, then the words settle back out of it ---------- */
+(() => {
+  const btn = document.querySelector('.write-send');
+  if (!btn) return;
+  const label = btn.querySelector('.ws-label'), field = btn.querySelector('.ws-field');
+  const WORDS = label.textContent, NOISE = '/\\+*=:.-{}<>#%';
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const glyph = () => NOISE[Math.random() * NOISE.length | 0];
+  let timer = 0, step = 0, cells = [], cols = 0;
+
+  const fill = () => {                                   // enough characters to cover the button at any width
+    cols = Math.ceil(btn.clientWidth / 6) + 2;
+    cells = Array.from({ length: cols * Math.ceil(btn.clientHeight / 12) }, glyph);
+  };
+  const paint = () => {
+    let out = '';
+    for (let i = 0; i < cells.length; i += cols) out += (i ? '\n' : '') + cells.slice(i, i + cols).join('');
+    field.textContent = out;
+  };
+  const stop = () => { clearInterval(timer); timer = 0; label.textContent = WORDS; btn.classList.remove('is-ascii'); };
+  const start = () => {
+    if (btn.disabled) return;
+    clearInterval(timer); fill(); paint(); btn.classList.add('is-ascii');
+    if (still.matches) return;
+    step = 0;
+    timer = setInterval(() => {
+      if (btn.disabled || !btn.offsetWidth) { stop(); return; }   // sending, or the modal was closed
+      step++;
+      const set = (step - 3) * 1.3;                      // letters lock in from the left
+      label.textContent = [...WORDS].map((ch, i) => (ch === ' ' || i < set ? ch : glyph())).join('');
+      for (let n = cells.length / 12; n > 0; n--) cells[Math.random() * cells.length | 0] = glyph();   // slow shimmer
+      paint();
+    }, 50);
+  };
+  btn.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') start(); });
+  btn.addEventListener('pointerleave', stop);
+  btn.addEventListener('focus', () => { if (btn.matches(':focus-visible')) start(); });
+  btn.addEventListener('blur', stop);
 })();

@@ -69,7 +69,7 @@
   </script>
 
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/styles.css?v=283">
+  <link rel="stylesheet" href="css/styles.css?v=284">
 </head>
 <body>
   <!-- ============ LOADING SCREEN (first visit): noise settles into the name, then lifts away ============
@@ -324,22 +324,35 @@
     <ul class="contact-links mono" role="list">
       <li><a href="https://www.linkedin.com/in/ascomia/" target="_blank" rel="noopener noreferrer">linkedin ↗</a></li>
     </ul>
-    <details class="write">
-      <summary class="mono">{ or write to me here <i aria-hidden="true">↓</i> }</summary>
-      <form class="write-form" action="https://contact.svnts.xyz/" method="post" data-sitekey="0x4AAAAAAG_V64vu3aBJyx_X">
-        <label>Your name <input name="name" autocomplete="name" maxlength="100" required></label>
-        <label>Your email <input name="email" type="email" autocomplete="email" maxlength="200" required></label>
-        <label class="wide">Message <textarea name="message" rows="5" minlength="10" maxlength="5000" required></textarea></label>
-        <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" hidden><!-- only bots fill this in -->
-        <div class="wide" data-human></div>
-        <p class="wide write-end"><button class="btn-text mono">{ send message }</button> <span class="mono" role="status" data-write-status></span></p>
-      </form>
-    </details>
+    <button class="btn-text mono write-open" type="button" aria-haspopup="dialog" aria-controls="write-modal">{ or write to me here <i aria-hidden="true">↗</i> }</button>
     <p class="wordmark" aria-hidden="true"><span>a</span><span>s</span><span>c</span><span>d</span><span>e</span><span>s</span><span>i</span><span>g</span><span>n</span></p>
     <div class="footer-meta mono muted"><a class="btn-text mono to-top" href="#top" data-cursor="up we go">{ back to top ↑ }</a><span data-visits hidden></span></div>
   </footer>
 
   <!-- ============ PROJECT MODAL ============ filled from PROJECTS in js/main.js (PLACEHOLDER case-study copy) -->
+  <!-- contact form, in the same modal as the projects -->
+  <dialog class="pmodal write-modal" id="write-modal" aria-labelledby="write-title">
+    <div class="pm-scrim" data-write="close"></div>
+    <article class="pm-sheet">
+      <header class="pm-bar mono">
+        <span>{ contact }</span>
+        <button class="btn-text mono pm-close" type="button" data-write="close" aria-label="Close contact form">[ esc ]</button>
+      </header>
+      <div class="pm-scroll write-body">
+        <h2 class="pm-title" id="write-title">Write to me</h2>
+        <p class="pm-lead">Tell me what you’re working on, or just say hello.</p>
+        <form class="write-form" action="https://contact.svnts.xyz/" method="post" data-sitekey="0x4AAAAAAG_V64vu3aBJyx_X">
+          <label>Your name <input name="name" autocomplete="name" maxlength="100" required></label>
+          <label>Your email <input name="email" type="email" autocomplete="email" maxlength="200" required></label>
+          <label class="wide">Message <textarea name="message" rows="5" minlength="10" maxlength="5000" required></textarea></label>
+          <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" hidden><!-- only bots fill this in -->
+          <div class="wide" data-human></div>
+          <p class="wide write-end"><button class="write-send mono"><span class="sr-only">Send message</span><span class="ws-field" aria-hidden="true"></span><span class="ws-label" aria-hidden="true">{ send message }</span></button> <span class="mono" role="status" data-write-status></span></p>
+        </form>
+      </div>
+    </article>
+  </dialog>
+
   <dialog class="pmodal" id="pmodal" aria-labelledby="pm-title">
     <div class="pm-scrim" data-pm="close"></div>
     <article class="pm-sheet">
@@ -1249,6 +1262,6 @@
 
   <div class="cursor" aria-hidden="true"><span class="cursor-label"></span></div>
 
-  <script src="js/main.js?v=283" defer></script>
+  <script src="js/main.js?v=284" defer></script>
 </body>
 </html>
