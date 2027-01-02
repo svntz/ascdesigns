@@ -525,12 +525,8 @@ button { font: inherit; color: inherit; }
 .about { max-width: var(--max); margin: 0 auto; padding: clamp(80px, 14vh, 160px) var(--gutter); position: relative; }
 .about-stage { position: relative; display: grid; grid-template-rows: auto 1fr; gap: clamp(24px, 4vh, 48px); }
 .about-top { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
-.about-progress { color: var(--ink-2); font-size: 13px; }
-.about-progress .ap-num { color: var(--ink); }
-.about-progress .ap-bar { color: #0D99FF; letter-spacing: .02em; }
 .about-main { display: grid; justify-items: center; text-align: center; align-content: center; }
 .about-chapters { display: grid; gap: 72px; }
-.about-kicker { font-size: 12px; letter-spacing: .04em; color: var(--ink-2); margin-bottom: 14px; }
 .about-lead { font-size: clamp(30px, 4vw, 60px); font-weight: 500; line-height: 1.06; letter-spacing: -0.025em; max-width: 20ch; margin-inline: auto; text-wrap: balance; }
 .about-sub { margin: 18px auto 0; font-size: clamp(17px, 1.4vw, 21px); line-height: 1.5; color: var(--ink-2); max-width: 36ch; }
 [data-scramble] .sc { font-family: var(--font-mono); font-weight: 600; }
@@ -565,8 +561,6 @@ button { font: inherit; color: inherit; }
 .about-path li:not(:last-child)::after { content: "|\a|\a|"; white-space: pre; position: absolute; left: 3px; top: 22px; font: 500 11px/1.05 var(--font-mono); color: #9BC9C1; }
 .about-path .mono { font-size: 12px; color: var(--ink-2); }
 
-.about-art { position: relative; aspect-ratio: 1 / 1; width: 100%; max-height: 64vh; justify-self: center; }
-.about-art canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .about-dots { display: none; }
 
 /* story mode: pinned under the nav, chapters crossfade as you scroll */
@@ -583,7 +577,6 @@ button { font: inherit; color: inherit; }
 .about-dots i.is-on { height: 20px; background: var(--ink); }
 @media (max-width: 859px) {
   .about-main { grid-template-columns: 1fr; }
-  .about-art { max-width: 420px; order: -1; }
 }
 
 /* ---------- contact / footer ---------- */
