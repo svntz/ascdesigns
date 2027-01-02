@@ -1262,15 +1262,15 @@ const propGlow = (c, name, x, y, w, h, t = 0) => {
   }
 
   // flight loop: ~12fps, only while the sky is on screen and the tab is visible
-  let flying = false, lastTick = 0, skyOnScreen = false;
+  let flying = false, lastTick = 0, flyTimer = 0, skyOnScreen = false;
   function flyTick(now) {
     if (!flying) return;
-    if (now - lastTick >= 1000 / FPS) {
-      skyTime += Math.min(0.25, (now - (lastTick || now)) / 1000);
-      lastTick = now;
-      renderFrame();
-    }
-    requestAnimationFrame(flyTick);
+    skyTime += Math.min(0.25, (now - (lastTick || now)) / 1000);
+    lastTick = now;
+    renderFrame();
+    // ask for a frame only when the next drawing is due (8 ms early, so it lands on it)
+    clearTimeout(flyTimer);
+    flyTimer = setTimeout(() => requestAnimationFrame(flyTick), 1000 / FPS - 8);
   }
   function updateFlight() {
     const should = !reduceMotion && !photo && skyOnScreen && document.visibilityState === 'visible';
@@ -1339,8 +1339,6 @@ const propGlow = (c, name, x, y, w, h, t = 0) => {
     });
   }
 
-  $('#shuffle')?.addEventListener('click', shuffleHoles);
-
   // ---- scroll-driven story: the banner pins while its chapters play ----
   const skySection = skyBox.closest('.sky');
   const chapters = $$('.story-ch', skySection), dots = $$('.story-dots i', skySection);
@@ -1389,8 +1387,7 @@ const propGlow = (c, name, x, y, w, h, t = 0) => {
   addEventListener('resize', debounce(() => {
     if (skyBox.clientWidth !== W || skyBox.clientHeight !== H) drawSky(); else layoutHoles();
   }));
-  document.fonts?.ready.then(drawSky);
-  propsReady.then(drawSky);
+  Promise.all([document.fonts?.ready, propsReady]).then(drawSky);
 
   /* ---------- reveal on scroll ---------- */
   const revealObserver = new IntersectionObserver((entries) => {
@@ -1901,7 +1898,7 @@ const propGlow = (c, name, x, y, w, h, t = 0) => {
       if (b.x < -40) b.x = W + 30;
     }
     moveBee(now / 1000);
-    draw(now / 1000);
+    if (watched.get(section)) draw(now / 1000);                 // the birds live in the work section only
     requestAnimationFrame(tick);
   }
 
@@ -1912,27 +1909,24 @@ const propGlow = (c, name, x, y, w, h, t = 0) => {
   }
 
   new ResizeObserver(resize).observe(section);
-  // keep flying while the work, the thread or the about section is on screen
-  const watched = new Map();
+  // Fly while the work or the thread is on screen. In about only the bee can be seen, and only when it has a
+  // mouse to follow.
+  const watched = new Map(), mouse = matchMedia('(pointer: fine)').matches;
   const io = new IntersectionObserver((es) => { es.forEach((e) => watched.set(e.target, e.isIntersecting)); onScreen = [...watched.values()].some(Boolean); update(); });
-  [section, document.querySelector('.bridge'), document.getElementById('about')].forEach((el) => el && io.observe(el));
+  [section, document.querySelector('.bridge'), mouse && document.getElementById('about')].forEach((el) => el && io.observe(el));
   document.addEventListener('visibilitychange', update);
   if (document.fonts) document.fonts.ready.then(() => draw(0));
 })();
 
-// ---------- about: four chapters told on scroll, with an ASCII object that morphs per chapter ----------
+// ---------- about: four chapters told on scroll, each with its ASCII scene ----------
 (() => {
   const section = document.querySelector('.about');
   if (!section) return;
   const chapters = [...section.querySelectorAll('.about-ch')];
   const dots = [...section.querySelectorAll('.about-dots i')];
-  const num = section.querySelector('.ap-num'), bar = section.querySelector('.ap-bar');
-  const art = section.querySelector('.about-art canvas');
-  const ctx = art ? art.getContext('2d') : null;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wide = () => matchMedia('(min-width: 860px)').matches;
   const story = !reduce;
-  const TEX = ' .:-=+*#%@';
   const NOISE = '.:-=+*#%@';
   const PALETTE = ['#E5397E', '#3E4FEC', '#1C9C8C', '#D9822B', '#0D99FF'];
 
@@ -1961,151 +1955,14 @@ const propGlow = (c, name, x, y, w, h, t = 0) => {
     requestAnimationFrame(step);
   }
 
-  // ---- the ASCII object: built from the low-poly renders, coloured by the object itself
-  const imgs = {};
-  const load = (name) => imgs[name] || (imgs[name] = new Promise((res) => {
-    const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = `assets/props/${name}.webp`;
-  }));
-  const inkOf = (r, g, b) => {
-    r /= 255; g /= 255; b /= 255;
-    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
-    let h = 0;
-    if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
-    h = Math.round(((h * 60 + 360) % 360));
-    const l0 = (mx + mn) / 2, s0 = d ? d / (1 - Math.abs(2 * l0 - 1)) : 0;
-    const sat = s0 < 0.12 ? 0 : Math.min(90, Math.round(s0 * 110) + 20);
-    const l = isDarkTheme()
-      ? (sat ? Math.round(Math.min(74, Math.max(60, 52 + l0 * 22))) : Math.round(64 + l0 * 30))
-      : (sat ? Math.round(Math.min(52, Math.max(34, 30 + l0 * 24))) : Math.round(22 + l0 * 34));
-    return `hsl(${h} ${sat}% ${l}%)`;
-  };
-  let S = 0, dpr = 1, CW = 8, CH = 11, cols = 0, rows = 0;
-  let grids = {}, fits = {};
-  function size() {
-    if (!art) return true;
-    const r = art.getBoundingClientRect();
-    if (!r.width) return false;
-    dpr = Math.min(devicePixelRatio || 1, 2); S = r.width;
-    art.width = Math.round(S * dpr); art.height = Math.round(S * dpr);
-    CW = S < 360 ? 7 : 9.5; CH = CW * 1.38;
-    cols = Math.floor(S / CW); rows = Math.floor(S / CH);
-    grids = {}; fits = {};
-    return true;
-  }
-  async function gridFor(name) {
-    if (grids[name]) return grids[name];
-    const im = await load(name);
-    if (!im) return null;
-    const oc = document.createElement('canvas'); oc.width = cols; oc.height = rows;
-    const g = oc.getContext('2d', { willReadFrequently: true });
-    // fit the render into the square, then squash it into cell space (cells are taller than wide)
-    const s = Math.min(S * 0.86 / im.naturalWidth, S * 0.86 / im.naturalHeight);
-    const w = im.naturalWidth * s, h = im.naturalHeight * s, x = (S - w) / 2, y = (S - h) / 2;
-    fits[name] = [x, y, w, h];
-    g.drawImage(im, x / CW, y / CH, w / CW, h / CH);
-    const px = g.getImageData(0, 0, cols, rows).data;
-    const cells = new Array(cols * rows);
-    for (let i = 0; i < cols * rows; i++) {
-      const a = px[i * 4 + 3];
-      if (a < 60) { cells[i] = null; continue; }
-      const R = px[i * 4], G = px[i * 4 + 1], B = px[i * 4 + 2];
-      const lum = (0.2126 * R + 0.7152 * G + 0.0722 * B) / 255;
-      const glyph = a < 160 ? ':' : TEX[Math.max(3, Math.min(TEX.length - 1, Math.round(3 + (1 - lum) * 7)))];
-      cells[i] = [glyph, inkOf(R, G, B)];
-    }
-    return (grids[name] = cells);
-  }
-
-  // ---- drawing: dissolve from one object to the next, then a framed glimpse of the real render
-  const seeds = new Float32Array(4096).map(() => Math.random());
-  let from = null, to = null, toName = '', mixStart = 0, frame = null, frameT = 0, running = false, visible = false;
-  const layer = document.createElement('canvas'), lctx = layer.getContext('2d');
-  let layerKey = '';
-  function paintGlyphs(c, mix) {
-    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, S, S);
-    c.font = `700 ${CW * 1.3}px "JetBrains Mono", ui-monospace, monospace`; c.textAlign = 'center'; c.textBaseline = 'middle';
-    for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
-      const i = r * cols + q;
-      const useTo = seeds[i % seeds.length] < mix * 1.2 - 0.1;
-      const cell = useTo ? to && to[i] : from && from[i];
-      if (!cell) continue;
-      c.fillStyle = cell[1];
-      c.fillText(mix < 1 && Math.abs(seeds[i % seeds.length] - (mix * 1.2 - 0.1)) < 0.08 ? NOISE[(i + q) % NOISE.length] : cell[0], q * CW + CW / 2, r * CH + CH / 2);
-    }
-  }
-  function rollFrame(now) {
-    const f = fits[toName];
-    if (!f) { frame = null; return; }
-    const [x, y, w, h] = f;
-    const fw = w * (0.45 + Math.random() * 0.25), fh = h * (0.4 + Math.random() * 0.25);
-    frame = { r: [x + Math.random() * (w - fw), y + Math.random() * (h - fh), fw, fh], born: now, ph: Math.random() * 6 };
-  }
-  async function render(now) {
-    const mix = reduce ? 1 : Math.min(1, (now - mixStart) / 900);
-    if (mix < 1) paintGlyphs(ctx, mix);
-    else {
-      const key = toName + S;
-      if (layerKey !== key) { layer.width = art.width; layer.height = art.height; paintGlyphs(lctx, 1); layerKey = key; }
-      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, art.width, art.height); ctx.drawImage(layer, 0, 0);
-    }
-    if (mix >= 1 && frame) {
-      const im = await load(toName);
-      const tin = reduce ? 1 : 1 - (1 - Math.min(1, Math.max(0, (now - frame.born) / 560))) ** 3;
-      const [fx, fy, fw, fh] = frame.r, hh = fh * tin;
-      if (hh > 1 && im) {
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.save(); ctx.beginPath(); ctx.rect(fx, fy, fw, hh); ctx.clip();
-        propBackdrop(ctx, fx, fy, fw, hh);
-        const [x, y, w, h] = fits[toName], fl = reduce ? 0 : Math.sin(now / 760 + frame.ph) * 2, z = 1.12 - 0.12 * tin;
-        const cx = fx + fw / 2, cy = fy + fh / 2;
-        ctx.translate(cx, cy + fl); ctx.scale(z, z); ctx.translate(-cx, -cy);
-        ctx.drawImage(im, x, y, w, h);
-        propGlow(ctx, toName, x, y, w, h, now / 1000);
-        ctx.restore();
-        ctx.strokeStyle = '#0D99FF'; ctx.lineWidth = 1.2; ctx.strokeRect(fx, fy, fw, hh);
-        if (tin > 0.98) {
-          ctx.fillStyle = '#0D99FF';
-          for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1]]) ctx.fillRect(fx + u * fw - 3, fy + v * fh - 3, 6, 6);
-        }
-        ctx.globalAlpha = tin;
-        ctx.font = '600 10px "JetBrains Mono", monospace'; ctx.textBaseline = 'bottom'; ctx.textAlign = 'left';
-        const label = `${toName}.3d`, lw = ctx.measureText(label).width + 10;
-        ctx.fillStyle = '#0D99FF'; ctx.fillRect(fx - 0.6, fy - 15, lw, 14);
-        ctx.fillStyle = '#fff'; ctx.fillText(label, fx + 4.4, fy - 3.5);
-        ctx.globalAlpha = 1;
-      }
-    }
-  }
-  function loop(now) {
-    if (!visible) { running = false; return; }
-    if (frame && now - frame.born > 4200 && now - mixStart > 900) rollFrame(now);
-    render(now);
-    requestAnimationFrame(loop);
-  }
-  const kick = () => { if (art && !running && visible && !reduce) { running = true; requestAnimationFrame(loop); } };
-  async function showArt(name) {
-    if (!art) return;
-    if (!S && !size()) return;
-    const grid = await gridFor(name);
-    if (name !== wantName) return;
-    from = to; to = grid; toName = name; mixStart = performance.now(); layerKey = '';
-    frame = null;
-    setTimeout(() => { if (toName === name) { rollFrame(performance.now()); if (reduce) render(performance.now()); } }, reduce ? 0 : 950);
-    if (reduce) render(performance.now()); else kick();
-  }
-
   // ---- scroll: which chapter are we in?
-  let current = -1, wantName = '';
+  let current = -1;
   function setChapter(i) {
     if (i === current) return;
     current = i;
     chapters.forEach((el, j) => el.classList.toggle('is-on', j === i));
     dots.forEach((el, j) => el.classList.toggle('is-on', j === i));
-    if (num) num.textContent = String(i + 1).padStart(2, '0');
-    if (bar) { const n = Math.round(((i + 1) / chapters.length) * 10); bar.textContent = `[${'#'.repeat(n)}${'-'.repeat(10 - n)}]`; }
     chapters[i].querySelectorAll('[data-scramble]').forEach(scramble);
-    wantName = chapters[i].dataset.art;
-    showArt(wantName);
   }
   // chapters switch in place as you scroll, on phones too; only very short screens (phones held sideways) get the plain stacked list
   const isStory = () => story && innerHeight >= 560;
@@ -2122,15 +1979,11 @@ const propGlow = (c, name, x, y, w, h, t = 0) => {
   function applyMode() {
     section.classList.toggle('is-story', isStory());
     if (!isStory()) chapters.forEach((el) => el.classList.add('is-on'));
-    if (size()) { const n = wantName; wantName = ''; current = -1; if (isStory()) onScroll(); else { wantName = chapters[0].dataset.art; showArt(wantName); } if (!wantName) { wantName = n; } }
+    current = -1;
+    onScroll();
   }
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; kick(); }).observe(section);
   let rt = 0;
   addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(applyMode, 150); });
-  addEventListener('themechange', () => {
-    grids = {};
-    if (toName) gridFor(toName).then((g) => { if (!g) return; to = g; from = null; layerKey = ''; mixStart = 0; render(performance.now()); });
-  });
   applyMode();
   if (!isStory()) { current = 0; }
   else if (current < 0) setChapter(0);
@@ -2259,8 +2112,13 @@ const propGlow = (c, name, x, y, w, h, t = 0) => {
     }
   }
   const ro = new ResizeObserver((es) => es.forEach((e) => render(e.target)));
-  // observing draws each card once, so wait for the font instead of drawing them all twice
-  document.fonts.ready.then(() => medias.forEach((m) => ro.observe(m)));
+  // Each card is drawn once, when the work section comes near: before that its pictures aren't needed.
+  const near = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    near.disconnect();
+    document.fonts.ready.then(() => medias.forEach((m) => ro.observe(m)));
+  }, { rootMargin: '100% 0px' });
+  near.observe(work);
   addEventListener('themechange', () => medias.forEach(render));
 
   // progress: 0 while you're among the cards, 1 once the section's end has scrolled up past the middle
@@ -2316,7 +2174,7 @@ const propGlow = (c, name, x, y, w, h, t = 0) => {
 
 
 // ---------- project modal: clicking a work card opens its case study ----------
-// PLACEHOLDER copy: replace each entry with the real project details (order matches the cards).
+// The project details, in the same order as the cards.
 (() => {
   const dlg = document.getElementById('pmodal');
   const cards = [...document.querySelectorAll('#work .grid .card')];
@@ -2524,7 +2382,6 @@ const propGlow = (c, name, x, y, w, h, t = 0) => {
     dlg.classList.remove('is-in');
     setTimeout(() => {
       dlg.close(); closing = false;
-      document.documentElement.classList.remove('pm-open'); document.body.style.paddingRight = '';
       const back = cards[idx];
       if (back) {                                    // focus goes back for keyboard users, but without the ring until they press a key
         back.classList.add('no-ring'); back.focus({ preventScroll: true, focusVisible: false });
@@ -2556,6 +2413,11 @@ const propGlow = (c, name, x, y, w, h, t = 0) => {
     if (a === 'close') close(); else if (a === 'prev') go(-1); else if (a === 'next') go(1);
   });
   dlg.addEventListener('cancel', (e) => { e.preventDefault(); if (!lb.hidden) closeLb(); else close(); });
+  // also when the browser closes it by itself, which Chrome does on a second Esc in a row
+  dlg.addEventListener('close', () => {
+    closeLb(true); dlg.classList.remove('is-in');
+    document.documentElement.classList.remove('pm-open'); document.body.style.paddingRight = '';
+  });
   dlg.addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     const d = e.key === 'ArrowRight' ? 1 : -1;
@@ -2580,7 +2442,6 @@ document.querySelector('.to-top')?.addEventListener('click', (e) => {
   const root = document.documentElement;
   const sync = () => {
     const dark = root.dataset.theme === 'dark';
-    btn.setAttribute('aria-pressed', String(dark));
     btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
   };
   const set = (t, save) => {
@@ -2844,7 +2705,7 @@ function asciiScene(sel, { ART, KIND, LAYER, END, LEAVES }) {
     }
     else if (p < END) draw(p);
     else if (now - lastWisp > 550) { lastWisp = now; wisp++; draw(END); }
-    if (playing && (p < END || steams || leaves.length)) requestAnimationFrame(frame); else playing = false;
+    if (playing && inView && (p < END || steams || leaves.length)) requestAnimationFrame(frame); else playing = false;
   }
   function play() {
     if (!cw && !size()) return;
@@ -2855,7 +2716,12 @@ function asciiScene(sel, { ART, KIND, LAYER, END, LEAVES }) {
   function hide() { shown = false; playing = false; ctx.clearRect(0, 0, cv.width, cv.height); }
   const isOn = () => chapter?.classList.contains('is-on');
   let inView = false;
-  new IntersectionObserver(([e]) => { inView = e.isIntersecting; if (inView && isOn() && !shown) play(); }).observe(wrap);
+  new IntersectionObserver(([e]) => {
+    inView = e.isIntersecting;
+    if (!inView || !isOn()) return;
+    if (!shown) play();
+    else if (!playing && !reduce) { playing = true; lastT = 0; requestAnimationFrame(frame); }   // go on where it stopped
+  }).observe(wrap);
   if (chapter) new MutationObserver(() => { if (isOn() && inView) { if (!shown) play(); } else if (!isOn()) hide(); }).observe(chapter, { attributes: true, attributeFilter: ['class'] });
   let rt = 0;
   addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (size() && shown) draw(END); }, 150); });
@@ -2998,10 +2864,12 @@ asciiScene('.about-stars', {
   END: 1.2,
 });
 
-/* ---------- contact: clicking the email copies it instead of opening a mail app ---------- */
+/* ---------- contact: with a mouse, clicking the email copies it. Touch opens the mail app, as the custom cursor
+   that says "copied!" isn't there ---------- */
 (() => {
   const a = document.querySelector('.contact-mail');
   if (!a || !navigator.clipboard) return;          // no clipboard API: the mailto link still works
+  if (!matchMedia('(pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const status = document.querySelector('[data-mail-status]');
   const addr = a.getAttribute('href').replace(/^mailto:/, '');
   let t = 0;
@@ -3038,7 +2906,7 @@ asciiScene('.about-stars', {
   const form = document.querySelector('.write-form');
   if (!form) return;
   const status = form.querySelector('[data-write-status]'), button = form.querySelector('button'), box = form.querySelector('[data-human]');
-  const FAILED = 'That did not work. Please use the email address above.';
+  const failed = () => `That did not work. Please write to ${document.querySelector('.contact-mail').textContent.trim()}.`;
   let widget, token = '', waiting = false;
   const stop = (text) => { waiting = false; button.disabled = false; status.textContent = text; };
 
@@ -3051,22 +2919,22 @@ asciiScene('.about-stars', {
         sitekey: form.dataset.sitekey, theme: isDarkTheme() ? 'dark' : 'light', appearance: 'interaction-only',
         callback: (t) => { token = t; if (waiting) send(); },
         'expired-callback': () => { token = ''; },
-        'error-callback': () => { token = ''; if (waiting) stop(FAILED); },
+        'error-callback': () => { token = ''; if (waiting) stop(failed()); },
       });
     };
-    js.onerror = () => { js.remove(); if (waiting) stop(FAILED); };   // removed, so the next try loads it again
+    js.onerror = () => { js.remove(); if (waiting) stop(failed()); };   // removed, so the next try loads it again
     document.head.append(js);
   };
 
   async function send() {
     waiting = false;
     const data = { ...Object.fromEntries(new FormData(form)), 'cf-turnstile-response': token };
-    let text = FAILED;
+    let text = failed();
     try {
-      const res = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      const res = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), signal: AbortSignal.timeout(15000) });
       if (res.ok) { form.reset(); text = 'Sent, thank you!'; }
       else if (res.status === 429) text = 'Too many messages. Please wait a minute.';
-    } catch { /* offline: say it failed */ }
+    } catch { /* offline, or no answer in 15 seconds: say it failed */ }
     stop(text);
     token = ''; turnstile.reset(widget);                              // a check works for one message only
   }
@@ -3089,13 +2957,15 @@ asciiScene('.about-stars', {
     closing = true; dlg.classList.remove('is-in');
     setTimeout(() => {
       dlg.close(); closing = false;
-      root.classList.remove('pm-open'); document.body.style.paddingRight = '';
       opener.focus({ preventScroll: true, focusVisible: false });
     }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 160 : 320);
   };
   opener.addEventListener('click', open);
   dlg.addEventListener('click', (e) => { if (e.target.closest('[data-write="close"]')) close(); });
   dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  dlg.addEventListener('close', () => {                                // also when the browser closes it by itself
+    dlg.classList.remove('is-in'); root.classList.remove('pm-open'); document.body.style.paddingRight = '';
+  });
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (button.disabled) return;
